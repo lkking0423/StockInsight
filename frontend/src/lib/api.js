@@ -1,0 +1,63 @@
+const configuredBase = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
+
+export const API_BASE_URL = configuredBase.replace(/\/+$/, '')
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, payload = null, cause = null } = {}) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.payload = payload
+    this.cause = cause
+  }
+}
+
+function messageFromPayload(payload, status) {
+  const detail = payload?.detail
+  if (typeof detail === 'string') return detail
+  if (detail?.message) return detail.message
+  if (status === 404) return '未找到该股票代码，请检查后重试。'
+  if (status >= 500) return '后端服务暂时不可用，请稍后重试。'
+  return `请求失败（HTTP ${status}），请稍后重试。`
+}
+
+export async function fetchStock(code, { signal } = {}) {
+  let response
+
+  try {
+    response = await fetch(`${API_BASE_URL}/api/stock/${encodeURIComponent(code)}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+    throw new ApiError(
+      '无法连接后端服务。请确认 FastAPI 已在 http://127.0.0.1:8000 启动。',
+      { status: 0, cause: error },
+    )
+  }
+
+  let payload = null
+  try {
+    payload = await response.json()
+  } catch {
+    // A non-JSON gateway/proxy response is handled by the status branch below.
+  }
+
+  if (!response.ok) {
+    throw new ApiError(messageFromPayload(payload, response.status), {
+      status: response.status,
+      payload,
+    })
+  }
+
+  if (!payload || !Array.isArray(payload.history)) {
+    throw new ApiError('后端返回的数据格式不完整，请检查 API 响应。', {
+      status: response.status,
+      payload,
+    })
+  }
+
+  return payload
+}

@@ -1,0 +1,40 @@
+# Node
+**/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local secrets / env
+.env
+.env.*
+!.env.example
+
+# Local tooling scratch
+.tmp/
+.piptmp/
+**/.piptmp/
+**/.pipdl/
+*.log
+
+# LaTeX intermediates (keep .tex and .pdf)
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.synctex.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
