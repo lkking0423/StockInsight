@@ -1,16 +1,16 @@
 # StockInsight · A-Share Terminal
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-stock--insight--orcin.vercel.app-42f0b2?style=flat-square)](https://stock-insight-orcin.vercel.app/)
+[![Course Server](https://img.shields.io/badge/Course_Server-21773-42f0b2?style=flat-square)](http://10.122.244.107:21773/)
 [![CI](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml/badge.svg)](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml)
 
 > 一个前后端分离的 A 股行情查询课程项目：React + Vite 负责交互与可视化，FastAPI 提供 REST API，所有行情均为**明确标注的模拟数据**。
 
-- **公网演示**：<https://stock-insight-orcin.vercel.app/>
-- **课程服务器（校园网/VPN）**：<http://10.122.244.107:21773/>
+- **课程服务器（校园网/VPN，课堂验收）**：<http://10.122.244.107:21773/>
+- **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
 - **代码仓库**：<https://github.com/lkking0423/StockInsight>
 - **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
 
-> 课程服务器版本使用单端口 21773：FastAPI 同时托管前端静态页面和 `/api`，部署步骤见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)。免费 Render 实例空闲后会休眠，首次打开可能需要约 50 秒唤醒。
+> 课程服务器版本使用单端口 21773：FastAPI 同时托管前端静态页面和 `/api`，部署步骤见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)。Vercel 域名在部分校园网络可能受 DNS 解析影响，此时请直接使用课程服务器地址。免费 Render 实例空闲后会休眠，首次打开可能需要约 50 秒唤醒。
 
 ![StockInsight 界面](docs/screenshot.png)
 
@@ -19,7 +19,7 @@
 用户输入 6 位 A 股代码（也支持 `600519.SH`、`sh600519`），前端调用 `GET /api/stock/{code}`，后端从 mock 数据集中读取标的，返回最新价、涨跌幅、成交量、OHLC 和 90 个交易日的模拟收盘价，前端使用 Recharts 绘制面积折线图。
 
 - **前端**：React 19、Vite 6、Recharts、Lucide Icons
-- **后端**：Python 3.12、FastAPI、Pydantic、Uvicorn
+- **后端**：Python 3.12/3.14、FastAPI、Pydantic、Uvicorn
 - **数据**：10 只 A 股的确定性 Mock JSON（不访问真实交易所）
 - **测试**：pytest + Vitest
 - **部署**：Vercel（前端）+ Render（后端），配置见 [render.yaml](render.yaml) 与 [frontend/vercel.json](frontend/vercel.json)；课程服务器单端口部署见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)
@@ -252,6 +252,7 @@ Invoke-RestMethod https://<服务名>.onrender.com/api/health
 - [x] 浏览器 Network 中没有通信错误
 - [x] GitHub 仓库已上传
 - [x] 云端网页已上线
+- [x] 课程服务器 `21773` 端口可访问
 - [x] LaTeX 报告控制在一页以内
 
 ## 10. LaTeX 报告

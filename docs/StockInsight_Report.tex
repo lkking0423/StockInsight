@@ -42,7 +42,9 @@
   {\small StockInsight: A Full-Stack A-Share Quote Query System}\\[1.6mm]
   {\footnotesize 姓名：\underline{\hspace{25mm}}\quad
    学号：\underline{\hspace{25mm}}\quad
-   2026 年 12 月}
+   2026 年 12 月}\\[0.4mm]
+  {\scriptsize 在线系统：\url{http://10.122.244.107:21773/}\quad
+   代码：\url{https://github.com/lkking0423/StockInsight}}
 \end{center}
 \vspace{-2.4mm}
 \noindent\rule{\textwidth}{0.6pt}
@@ -50,7 +52,7 @@
 \begin{center}
 \begin{minipage}{0.96\textwidth}
 {\fontsize{8.3}{10.1}\selectfont
-\textbf{摘\quad 要：}针对 Web 课程中“前后端分离”链路难以完整落地的问题，本文实现 StockInsight：React 19 + Vite 前端与 Python 3.12 + FastAPI 后端，以确定性 Mock 数据提供统一 JSON 契约，并完成输入校验、加载/错误状态与 Recharts 走势图。系统通过 8 项接口测试、6 项前端测试、生产构建和 Edge 端到端验证；50 次请求的 P95 延迟为 27.7\,ms，桌面与移动端均无横向溢出。所有行情均明确标注为模拟数据。
+\textbf{摘\quad 要：}针对 Web 课程中“前后端分离”链路难以完整落地的问题，本文实现 StockInsight：React 19 + Vite 前端与 Python 3.12/3.14 + FastAPI 后端，以确定性 Mock 数据提供统一 JSON 契约，并完成输入校验、加载/错误状态与 Recharts 走势图。系统通过 8 项接口测试、6 项前端测试、生产构建和 Edge 端到端验证，并部署到课程服务器 21773 端口；50 次请求的 P95 延迟为 27.7\,ms，桌面与移动端均无横向溢出。所有行情均明确标注为模拟数据。
 \par\smallskip
 \textbf{关键词：}前后端分离；FastAPI；React；Mock 数据；数据可视化；端到端测试
 }
@@ -67,7 +69,7 @@
 
 股票行情查询涵盖 REST API、异步请求、异常处理与数据可视化，是 Web 课程的综合载体。真实行情依赖密钥、付费额度或交易权限，纯静态页面又无法证明“前端输入 $\rightarrow$ 后端处理 $\rightarrow$ 前端渲染”的链路，因此本文以可复现的 Mock 数据为基础，构建能启动、能通信、能容错、可部署的前后端分离系统。
 
-主要工作有三点：第一，采用 React/Vite 与 FastAPI 分离架构，前端通过环境变量定位后端，后端以 CORS 白名单放行本地与 Vercel 域名；第二，成功响应包含代码、名称、价格、涨跌幅、成交量与 90 个交易日的模拟收盘价，未知代码返回结构化 404；第三，以 pytest、Vitest 和 Edge 无头浏览器验证功能，并提供 Render + Vercel 部署配置。
+主要工作有三点：第一，采用 React/Vite 与 FastAPI 分离架构，前端通过环境变量定位后端，后端以 CORS 白名单放行本地与 Vercel 域名；第二，成功响应包含代码、名称、价格、涨跌幅、成交量与 90 个交易日的模拟收盘价，未知代码返回结构化 404；第三，以 pytest、Vitest 和 Edge 无头浏览器验证功能，并完成 Render/Vercel 公网部署与课程服务器单端口部署。
 
 \section{方法}
 
@@ -85,7 +87,7 @@
 
 \subsection{工程与部署}
 
-仓库提供 \code{requirements.txt}、\code{package.json}、环境变量样例、Render Blueprint 与 Vercel 配置。前端构建时读取 \code{VITE\_API\_BASE\_URL}，后端从 \code{.env} 读取 CORS 白名单；GitHub Actions 在推送时执行 pytest、Vitest 与生产构建。部署时后端以 Uvicorn 监听 \code{\$PORT}，健康检查指向 \code{/api/health}；前端以 Vite 静态产物发布。
+仓库提供依赖、环境变量样例、Render Blueprint 与 Vercel 配置；GitHub Actions 在推送时执行 pytest、Vitest 与构建。公网版由 Vercel 托管前端、Render 托管 API；课程服务器版把 Vite 产物放入 \code{backend/static}，由 FastAPI 同源托管页面与 \code{/api}，监听 \code{21773}，无需 CORS。
 
 \section{实验}
 
@@ -95,7 +97,7 @@
 
 \subsection{实验结果}
 
-后端 8 项测试全部通过，覆盖健康检查、正常响应、代码归一化、未知/非法代码 404、CORS 预检与 Mock 声明；前端 6 项测试全部通过；生产构建转换 2001 个模块，主 JS 656.7\,KB（gzip 189.5\,KB）。Edge 端到端测试依次查询 \code{600519}、\code{300750}、\code{999999} 并输入 \code{abc}：前两次分别渲染贵州茅台（¥1,588.00，+1.63\%）与宁德时代（¥268.40，-1.72\%），第三次显示友好 404，第四次显示本地校验提示；无页面异常、无请求失败、无横向溢出。50 次顺序请求的中位延迟为 14.8\,ms，P95 为 27.7\,ms（表~1）。
+后端 8 项测试全部通过，覆盖健康检查、正常响应、代码归一化、未知/非法代码 404、CORS 预检与 Mock 声明；前端 6 项测试全部通过；生产构建转换 2001 个模块，主 JS 656.7\,KB（gzip 189.5\,KB）。Edge 端到端测试依次查询 \code{600519}、\code{300750}、\code{999999} 并输入 \code{abc}：前两次分别渲染贵州茅台（¥1,588.00，+1.63\%）与宁德时代（¥268.40，-1.72\%），第三次显示友好 404，第四次显示本地校验提示；课程服务器入口返回 200，无页面异常、请求失败或横向溢出。50 次顺序请求的中位延迟为 14.8\,ms，P95 为 27.7\,ms（表~1）。
 
 \begin{center}
 \scriptsize
