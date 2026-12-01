@@ -18,7 +18,9 @@
 - 登录用户名：`s<完整学号>`（实际是小写 `s`）
 - 应用端口：`2 + 学号后四位`
 - 本项目当前示例：学号后四位 `1773`，应用端口 `21773`
-- 服务器：Ubuntu，Python 3.14，Node 20，npm 10，Git 2.34
+- 服务器：Ubuntu，Python 3.14（`/opt/miniconda3/bin/python`），Node 20，npm 10，Git 2.34
+- 当前部署地址：`http://10.122.244.107:21773/`
+- 当前服务状态：已启动并通过浏览器端到端验证
 
 ## 1. 登录服务器
 
@@ -69,19 +71,30 @@ backend/static/
 
 ## 4. 安装后端依赖
 
+系统自带的 `python3` 是 3.10，且没有安装 `python3-venv`，因此使用服务器已有的 Conda Python 3.14：
+
 ```bash
 cd ~/StockInsight/backend
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
+rm -rf .venv
+/opt/miniconda3/bin/python -m venv .venv
+.venv/bin/python -m pip install --no-cache-dir -r requirements.txt
 ```
+
+不需要 `sudo`，也不需要修改系统 Python。
 
 ## 5. 启动服务
 
 ```bash
+cd ~/StockInsight/backend
 nohup .venv/bin/python -m uvicorn app.main:app \
   --host 0.0.0.0 --port 21773 \
   > ~/stockinsight.log 2>&1 &
+```
+
+服务器上已经放置了一个重启脚本 `~/start_stockinsight.sh`，以后只需要：
+
+```bash
+~/start_stockinsight.sh
 ```
 
 查看日志：
@@ -126,11 +139,7 @@ git pull origin main
 cd frontend
 npm ci
 VITE_API_BASE_URL=/ npm run build:server
-pkill -f "uvicorn app.main:app" || true
-cd ../backend
-nohup .venv/bin/python -m uvicorn app.main:app \
-  --host 0.0.0.0 --port 21773 \
-  > ~/stockinsight.log 2>&1 &
+~/start_stockinsight.sh
 ```
 
 ## 8. 排错
