@@ -6,6 +6,7 @@
 > 一个前后端分离的 A 股行情查询课程项目：React + Vite 负责交互与可视化，FastAPI 提供 REST API，所有行情均为**明确标注的模拟数据**。
 
 - **课程服务器（校园网/VPN，课堂验收）**：<http://10.122.244.107:21773/>
+- **课程服务器报告**：<http://10.122.244.107:21773/StockInsight_Report.pdf>
 - **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
 - **代码仓库**：<https://github.com/lkking0423/StockInsight>
 - **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
