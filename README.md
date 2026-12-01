@@ -1,6 +1,15 @@
 # StockInsight · A-Share Terminal
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-stock--insight--orcin.vercel.app-42f0b2?style=flat-square)](https://stock-insight-orcin.vercel.app/)
+[![CI](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml/badge.svg)](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml)
+
 > 一个前后端分离的 A 股行情查询课程项目：React + Vite 负责交互与可视化，FastAPI 提供 REST API，所有行情均为**明确标注的模拟数据**。
+
+- **在线演示**：<https://stock-insight-orcin.vercel.app/>
+- **代码仓库**：<https://github.com/lkking0423/StockInsight>
+- **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
+
+> 免费 Render 实例空闲后会休眠，首次打开可能需要约 50 秒唤醒。
 
 ![StockInsight 界面](docs/screenshot.png)
 
@@ -240,8 +249,8 @@ Invoke-RestMethod https://<服务名>.onrender.com/api/health
 - [x] 前端可以正确显示后端返回的数据
 - [x] 无效股票代码能够正确处理
 - [x] 浏览器 Network 中没有通信错误
-- [ ] GitHub 仓库已上传（需登录你的 GitHub 账号；本地 Git 提交已完成）
-- [ ] 云端网页已上线（需登录 Vercel / Render 账号；配置已就绪）
+- [x] GitHub 仓库已上传
+- [x] 云端网页已上线
 - [x] LaTeX 报告控制在一页以内
 
 ## 10. LaTeX 报告
