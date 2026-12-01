@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from .mock_data import (
     DATA_SOURCE,
@@ -30,6 +32,7 @@ DEFAULT_ORIGINS = (
     "http://localhost:5173,http://127.0.0.1:5173,"
     "http://localhost:4173,http://127.0.0.1:4173"
 )
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
 def _cors_origins() -> list[str]:
@@ -57,8 +60,7 @@ app.add_middleware(
 )
 
 
-@app.get("/", include_in_schema=False)
-def root() -> dict[str, object]:
+def api_root() -> dict[str, object]:
     return {
         "service": "StockInsight API",
         "version": APP_VERSION,
@@ -67,6 +69,13 @@ def root() -> dict[str, object]:
         "data_mode": "mock",
         "disclaimer": MOCK_DISCLAIMER,
     }
+
+
+# On a single-port deployment (for example the course server), the built
+# frontend is mounted at "/" and the API remains under "/api".  Without a
+# build (local development / Render API-only), "/" keeps the JSON service info.
+if not STATIC_DIR.is_dir():
+    app.add_api_route("/", api_root, include_in_schema=False)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
@@ -124,3 +133,8 @@ def stocks() -> dict[str, object]:
         "is_mock": True,
         "disclaimer": MOCK_DISCLAIMER,
     }
+
+
+# Must be added last: the mount catches every non-API path, including "/".
+if STATIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="frontend")

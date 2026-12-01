@@ -21,7 +21,7 @@
 - **后端**：Python 3.12、FastAPI、Pydantic、Uvicorn
 - **数据**：10 只 A 股的确定性 Mock JSON（不访问真实交易所）
 - **测试**：pytest + Vitest
-- **部署**：Vercel（前端）+ Render（后端），配置见 [render.yaml](render.yaml) 与 [frontend/vercel.json](frontend/vercel.json)
+- **部署**：Vercel（前端）+ Render（后端），配置见 [render.yaml](render.yaml) 与 [frontend/vercel.json](frontend/vercel.json)；课程服务器单端口部署见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)
 
 > **数据声明**：本项目不包含真实行情。页面、接口响应和 README 均标注 `SIMULATED_DEMO_DATA`，不构成任何投资建议。
 

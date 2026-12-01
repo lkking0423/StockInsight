@@ -1,0 +1,164 @@
+# 课程服务器部署（单端口）
+
+课程服务器只分配一个 Web 端口，因此本版本采用：
+
+```text
+浏览器
+  └── http://10.122.244.107:21773/
+        ├── /             React 构建产物（backend/static）
+        └── /api/...      FastAPI 接口
+```
+
+前端和后端同源，不需要 CORS，也不依赖 Vercel/Render。
+
+## 已验证信息
+
+- SSH 端口：`20002`
+- 服务器 IP：`10.122.244.107`
+- 登录用户名：`s<完整学号>`（实际是小写 `s`）
+- 应用端口：`2 + 学号后四位`
+- 本项目当前示例：学号后四位 `1773`，应用端口 `21773`
+- 服务器：Ubuntu，Python 3.14，Node 20，npm 10，Git 2.34
+
+## 1. 登录服务器
+
+在 PowerShell 中：
+
+```powershell
+ssh -p 20002 s<完整学号>@10.122.244.107
+```
+
+密码使用老师确认的规则。不要把密码写进仓库或 README。
+
+## 2. 获取代码
+
+首次部署：
+
+```bash
+cd ~
+git clone https://github.com/lkking0423/StockInsight.git
+cd StockInsight
+```
+
+以后更新：
+
+```bash
+cd ~/StockInsight
+git pull origin main
+```
+
+## 3. 构建前端到后端静态目录
+
+```bash
+cd ~/StockInsight/frontend
+npm ci
+VITE_API_BASE_URL=/ npm run build:server
+```
+
+`build:server` 会把产物写入：
+
+```text
+backend/static/
+```
+
+前端请求会变成相对路径：
+
+```text
+/api/stock/600519
+```
+
+## 4. 安装后端依赖
+
+```bash
+cd ~/StockInsight/backend
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+## 5. 启动服务
+
+```bash
+nohup .venv/bin/python -m uvicorn app.main:app \
+  --host 0.0.0.0 --port 21773 \
+  > ~/stockinsight.log 2>&1 &
+```
+
+查看日志：
+
+```bash
+tail -f ~/stockinsight.log
+```
+
+看到类似下面内容即启动成功：
+
+```text
+Uvicorn running on http://0.0.0.0:21773
+```
+
+## 6. 验证
+
+在服务器本机：
+
+```bash
+curl http://127.0.0.1:21773/api/health
+curl -I http://127.0.0.1:21773/
+```
+
+浏览器从校园网/VPN 访问：
+
+```text
+http://10.122.244.107:21773/
+```
+
+依次测试：
+
+- 默认 `600519` 显示贵州茅台；
+- 输入 `300750` 显示宁德时代；
+- 输入 `999999` 显示友好 404；
+- 浏览器 Network 中请求为 `http://10.122.244.107:21773/api/stock/...`，状态 200。
+
+## 7. 更新代码后重启
+
+```bash
+cd ~/StockInsight
+git pull origin main
+cd frontend
+npm ci
+VITE_API_BASE_URL=/ npm run build:server
+pkill -f "uvicorn app.main:app" || true
+cd ../backend
+nohup .venv/bin/python -m uvicorn app.main:app \
+  --host 0.0.0.0 --port 21773 \
+  > ~/stockinsight.log 2>&1 &
+```
+
+## 8. 排错
+
+### 端口被占用
+
+```bash
+ss -ltnp | grep 21773
+```
+
+### 页面 404，但 `/api/health` 正常
+
+通常是还没有构建 `backend/static`，或者构建后在启动前没有重启服务：
+
+```bash
+ls backend/static
+```
+
+### 服务器本机能访问，外部访问不了
+
+可能是防火墙/安全组没有放行 `21773`，需要联系老师或管理员。
+
+### Python 3.14 安装依赖失败
+
+先确认 pip 可用：
+
+```bash
+python3 -m pip --version
+```
+
+如果某个二进制依赖没有 Python 3.14 的 wheel，可以改用服务器上的 Conda 创建 Python 3.12 环境，或联系老师提供可用版本。
