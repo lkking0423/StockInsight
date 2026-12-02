@@ -39,10 +39,18 @@ cd ~/StockInsight/backend
 
 ## 证据文件
 
-- 终端输出：[docs/cp1_output.txt](cp1_output.txt)
+- 本地终端输出：[docs/cp1_output.txt](cp1_output.txt)
+- 课程服务器终端输出：[docs/cp1_server_output.txt](cp1_server_output.txt)
 - 原始快照：[backend/data/sample_raw_600519.json](../backend/data/sample_raw_600519.json)
 - 适配器：[backend/app/intel/eastmoney.py](../backend/app/intel/eastmoney.py)
 - CLI：[backend/adapter.py](../backend/adapter.py)
+
+课程服务器上实际执行结果：
+
+```text
+RAW_SAVED: /home/s2026111773/StockInsight/backend/data/sample_raw_600519.json
+CP1_PASS: 15 real records
+```
 
 ## 抓取样例
 
