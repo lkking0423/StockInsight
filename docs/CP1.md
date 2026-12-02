@@ -32,11 +32,12 @@ cd D:\AAA\StockInsight\backend
 .\.venv\Scripts\python.exe adapter.py 600519
 ```
 
-服务器上：
+服务器上（与指导书命令形式一致）：
 
 ```bash
 cd ~/StockInsight/backend
-.venv/bin/python adapter.py 600519
+source .venv/bin/activate
+python adapter.py 600519
 ```
 
 `--limit` 只是可选参数，默认值为 15；`--limit 15` 与不带参数的结果一致。
