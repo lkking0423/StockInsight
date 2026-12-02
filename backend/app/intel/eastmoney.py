@@ -62,6 +62,7 @@ class EastmoneyNewsAdapter:
 
     def __init__(self, timeout: float = 20.0) -> None:
         self.timeout = timeout
+        self.last_raw_jsonp = ""
 
     @staticmethod
     def _clean_text(value: str) -> str:
@@ -107,6 +108,7 @@ class EastmoneyNewsAdapter:
             follow_redirects=True,
         )
         response.raise_for_status()
+        self.last_raw_jsonp = response.text
         payload = _jsonp_payload(response.text)
         rows = payload.get("result", {}).get("cmsArticleWebOld") or []
 
@@ -154,5 +156,8 @@ class EastmoneyNewsAdapter:
             "count": len(items),
             "items": [asdict(item) for item in items],
         }
+        raw_path = DEFAULT_DATA_DIR / f"sample_raw_{safe_name}.jsonp"
+        raw_path.write_text(self.last_raw_jsonp, encoding="utf-8")
+        payload["raw_jsonp_file"] = raw_path.name
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         return path

@@ -56,6 +56,7 @@ def main() -> int:
     saved = adapter.save_raw(args.query, items)
     print("\n" + "-" * 78)
     print(f"RAW_SAVED: {saved}")
+    print(f"RAW_JSONP_SAVED: {saved.with_suffix('.jsonp')}")
     print(f"CP1_PASS: {len(items)} real records")
     return 0
 

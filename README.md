@@ -123,13 +123,14 @@ npm run dev
 在 `backend` 目录执行：
 
 ```powershell
-.\.venv\Scripts\python.exe adapter.py 600519 --limit 15
+.\.venv\Scripts\python.exe adapter.py 600519
 ```
 
 输出会包含 15 条真实新闻的标题、发布时间、来源、原文链接和原始正文，并保存：
 
 ```text
 backend/data/sample_raw_600519.json
+backend/data/sample_raw_600519.jsonp
 ```
 
 完整终端输出已保存为 [docs/cp1_output.txt](docs/cp1_output.txt)。

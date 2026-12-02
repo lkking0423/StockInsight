@@ -140,7 +140,7 @@ cd ~/StockInsight
 git pull origin main
 cd backend
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python adapter.py 600519 --limit 15
+.venv/bin/python adapter.py 600519
 ```
 
 成功时最后一行是：

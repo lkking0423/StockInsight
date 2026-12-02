@@ -25,6 +25,7 @@ def test_cp1_sample_has_required_real_record_fields() -> None:
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["source"] == "eastmoney_news"
     assert payload["count"] >= 10
+    assert (path.parent / payload["raw_jsonp_file"]).is_file()
     for item in payload["items"][:10]:
         assert item["title"]
         assert item["published_at"]

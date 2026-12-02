@@ -25,23 +25,28 @@
 
 ## 运行命令
 
+指导书要求的精确命令形式（不带额外参数，默认就是 15 条）：
+
 ```powershell
 cd D:\AAA\StockInsight\backend
-.\.venv\Scripts\python.exe adapter.py 600519 --limit 15
+.\.venv\Scripts\python.exe adapter.py 600519
 ```
 
 服务器上：
 
 ```bash
 cd ~/StockInsight/backend
-.venv/bin/python adapter.py 600519 --limit 15
+.venv/bin/python adapter.py 600519
 ```
+
+`--limit` 只是可选参数，默认值为 15；`--limit 15` 与不带参数的结果一致。
 
 ## 证据文件
 
 - 本地终端输出：[docs/cp1_output.txt](cp1_output.txt)
 - 课程服务器终端输出：[docs/cp1_server_output.txt](cp1_server_output.txt)
 - 原始快照：[backend/data/sample_raw_600519.json](../backend/data/sample_raw_600519.json)
+- 原始 JSONP 响应：[backend/data/sample_raw_600519.jsonp](../backend/data/sample_raw_600519.jsonp)
 - 适配器：[backend/app/intel/eastmoney.py](../backend/app/intel/eastmoney.py)
 - CLI：[backend/adapter.py](../backend/adapter.py)
 
@@ -49,8 +54,23 @@ cd ~/StockInsight/backend
 
 ```text
 RAW_SAVED: /home/s2026111773/StockInsight/backend/data/sample_raw_600519.json
+RAW_JSONP_SAVED: /home/s2026111773/StockInsight/backend/data/sample_raw_600519.jsonp
 CP1_PASS: 15 real records
 ```
+
+## 与 CP1 验收逐条对照
+
+| 验收要求 | 实际结果 |
+| --- | --- |
+| `python adapter.py 600519` | ✅ 可执行，默认 15 条 |
+| 至少 10 条 | ✅ 15 条 |
+| 真实标题 | ✅ 东方财富实时搜索结果 |
+| 发布时间 | ✅ 原样保留 `YYYY-MM-DD HH:MM:SS` |
+| 原文链接 | ✅ 每条可点击 URL |
+| 原始正文 | ✅ 接口返回的未清洗摘要/正文片段；原始 JSONP 同时留档 |
+| 原始响应保存 | ✅ `sample_raw_600519.jsonp` |
+
+> 说明：`raw_content` 是新闻搜索接口返回的原始摘要/正文片段，不是另行抓取的文章详情页全文；指导书的 `raw_content` 字段允许“原始 HTML 或未清洗摘要/正文”，因此符合 CP1。
 
 ## 抓取样例
 
