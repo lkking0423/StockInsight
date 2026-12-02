@@ -11,9 +11,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+
+from .market_adapter import market_adapter
 
 from .mock_data import (
     DATA_SOURCE,
@@ -87,6 +89,64 @@ def health() -> HealthResponse:
         data_mode="mock",
         timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
     )
+
+
+# ---------------------------------------------------------------------------
+# v1 contract recommended by the course guidance. The original /api/stock
+# route is kept so the already-deployed frontend continues to work unchanged.
+# ---------------------------------------------------------------------------
+@app.get("/api/v1/health", response_model=HealthResponse, tags=["v1"])
+def health_v1() -> HealthResponse:
+    return health()
+
+
+@app.get("/api/v1/stocks/search", tags=["v1"])
+def search_stocks(
+    q: str = Query(..., min_length=1, max_length=32, description="代码、中文名或交易所"),
+) -> dict[str, object]:
+    items = market_adapter.search(q)
+    return {
+        "query": q,
+        "count": len(items),
+        "items": items,
+        "is_mock": True,
+        "data_source": DATA_SOURCE,
+    }
+
+
+@app.get("/api/v1/stocks/{code}/quote", response_model=StockResponse, tags=["v1"])
+def stock_quote_v1(code: str) -> dict[str, object]:
+    payload = market_adapter.quote(code)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "error": "stock_not_found",
+                "message": f"未找到股票代码“{code.strip()[:16]}”。",
+                "code": code.strip()[:16],
+                "suggestions": ["600519", "300750", "000001"],
+            },
+        )
+    return payload
+
+
+@app.get("/api/v1/stocks/{code}/history", tags=["v1"])
+def stock_history_v1(
+    code: str,
+    range: str = Query("3M", pattern="^(1M|3M|1Y)$", description="1M, 3M or 1Y"),
+) -> dict[str, object]:
+    payload = market_adapter.history(code, range)
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "error": "stock_not_found",
+                "message": f"未找到股票代码“{code.strip()[:16]}”。",
+                "code": code.strip()[:16],
+                "suggestions": ["600519", "300750", "000001"],
+            },
+        )
+    return payload
 
 
 @app.get(

@@ -131,6 +131,30 @@ http://10.122.244.107:21773/
 - 输入 `999999` 显示友好 404；
 - 浏览器 Network 中请求为 `http://10.122.244.107:21773/api/stock/...`，状态 200。
 
+### CP1 真实新闻抓取
+
+新增的 CP1 适配器需要 `httpx`，拉取代码后重新安装依赖：
+
+```bash
+cd ~/StockInsight
+git pull origin main
+cd backend
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python adapter.py 600519 --limit 15
+```
+
+成功时最后一行是：
+
+```text
+CP1_PASS: 15 real records
+```
+
+原始快照写入：
+
+```text
+~/StockInsight/backend/data/sample_raw_600519.json
+```
+
 ## 7. 更新代码后重启
 
 ```bash
