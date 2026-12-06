@@ -16,8 +16,8 @@
 | 上节课：React + FastAPI Mock 行情、Vercel/Render、课程服务器单端口 | ✅ 已完成 |
 | 上节课指导对齐：`/api/v1` 契约、股票搜索、`MarketDataAdapter` | ✅ 已完成 |
 | 本节课 CP1：东方财富真实场外新闻抓取，命令行输出 15 条 | ✅ 已完成 |
-| 本节课 CP2：HTML 清洗、SQLite 去重入库 | ⏳ 未开始 |
-| 本节课 CP3：`/api/intel`、前端信息流展示 | ⏳ 未开始 |
+| 本节课 CP2：HTML 清洗、SQLite 去重入库 | ✅ 已完成 |
+| 本节课 CP3：`/api/v1/intel`、前端信息流展示 | ✅ 已完成 |
 
 CP1 详细说明和证据：[docs/CP1.md](CP1.md)。
 
@@ -38,6 +38,7 @@ http://10.122.239.20:21773/
 > 2026-12-06 实测：IP `10.122.239.20` 稳定返回 200；主机名曾返回 200，但当前网络解析会漂移到 `198.18.0.32` 并超时。**优先尝试主机名，失败立刻切 IP**。SSH 主机名偶尔会卡在 banner，同样改用 IP，端口仍是 `20002`。
 
 - API 文档：`http://bupt.ibyteai.com:21773/docs`（备用 `http://10.122.239.20:21773/docs`）
+- 场外资讯：[课程服务器](http://bupt.ibyteai.com:21773/#intel)（[校园网 IP 备用](http://10.122.239.20:21773/#intel)）
 - 报告 PDF：`http://bupt.ibyteai.com:21773/StockInsight_Report.pdf`（备用 `http://10.122.239.20:21773/StockInsight_Report.pdf`）
 - 备用公网 Vercel：<https://stock-insight-orcin.vercel.app/>（当前网络未复核，课堂验收以课程服务器为准）
 - Render API：<https://stockinsight-api.onrender.com/docs>
@@ -90,6 +91,7 @@ npm.cmd run dev
 cd ~/StockInsight/frontend
 npm ci
 VITE_API_BASE_URL=/ npm run build:server
+cp ../docs/StockInsight_Report.pdf ../backend/static/StockInsight_Report.pdf
 ~/start_stockinsight.sh
 ```
 
@@ -101,13 +103,16 @@ backend/
 │   ├── main.py              # FastAPI、/api、/api/v1、静态前端
 │   ├── mock_data.py         # 10 只股票的 Mock 行情
 │   ├── intel/
-│   │   └── eastmoney.py     # CP1 东方财富真实新闻适配器
+│   │   ├── eastmoney.py     # 东方财富公开新闻适配器
+│   │   ├── cleaner.py       # HTML 清洗与内容哈希
+│   │   ├── store.py         # SQLite 原始、清洗与查询关联
+│   │   └── routes.py        # 实时检索与上游故障回退
 │   └── ...
 ├── adapter.py               # CP1 命令行入口
 ├── data/
 │   ├── sample_raw_600519.json
 │   └── sample_raw_600519.jsonp
-└── tests/                   # 17 个后端测试
+└── tests/                   # 20 个后端测试
 
 frontend/                    # React + Vite + Recharts
 docs/
@@ -128,6 +133,7 @@ GET /api/v1/health
 GET /api/v1/stocks/search?q=
 GET /api/v1/stocks/{code}/quote
 GET /api/v1/stocks/{code}/history?range=1M|3M|1Y
+GET /api/v1/intel?q=600519
 ```
 
 ## 5. CP1 运行方式与已验证结果
@@ -163,7 +169,7 @@ CP1_PASS: 15 real records
 - `backend/data/sample_raw_600519.json`
 - `backend/data/sample_raw_600519.jsonp`
 
-CP1 只保留原始文本，**没有** HTML 清洗、免责声明剔除、SQLite 去重入库和前端展示。
+CP1 命令行保留抓取证据。Web 端通过 CP2 / CP3 处理并展示实时查询结果。
 
 ## 6. 上节课指导对齐的边界
 
@@ -179,43 +185,25 @@ CP1 只保留原始文本，**没有** HTML 清洗、免责声明剔除、SQLite
 - 没有整体重做 Apple 风格 UI；
 - 没有接入 AkShare/Tushare 真实行情。
 
-原因：上节课原始硬性底线是“Mock 行情 + 前后端链路 + 部署”，现有页面已满足；K 线和 Apple 视觉是指导书中的推荐/增强项。如果老师按指导书逐项评分，下一阶段优先补 K 线、成交量、MA/MACD，而不是先动 CP2。
+上节课的 Mock 行情、前后端链路和部署已验收。本节课继续完成场外资讯链路。
 
-## 7. CP2 / CP3 待办
+## 7. CP2 / CP3 验收
 
-### CP2
+1. 打开「场外资讯」，输入股票代码或关键词。后端会请求东方财富、清洗并写入 SQLite，前端按发布时间展示。
+2. 点击「查看原始文本」并核对原始与清洗片段。每条记录保留媒体名、发布时间及原文链接。
+3. 对同一组数据重复搜索，检查响应中的 `inserted_count` 为 0。数据库默认位于 `backend/data/intel.sqlite3`，可由 `STOCKINSIGHT_INTEL_DB` 指定路径。
+4. 源站不可用时，接口优先返回当前关键词的已入库结果并标记；首次查询无可用缓存时返回 502 和重试提示。
 
-1. `backend/app/intel/cleaner.py`
-   - 去 HTML 标签、空白折叠；
-   - 去免责声明、编辑署名、推荐阅读；
-   - 生成 `clean_content`；
-   - `sha256` 内容哈希用于幂等去重。
-2. SQLite
-   - `raw_intel` 表保存原始 `raw_content`；
-   - `clean_intel` 表保存 `clean_content`；
-   - `content_hash UNIQUE`；
-   - 增加抓取时间、发布时间、来源、URL。
-3. 测试
-   - 清洗前后对照；
-   - 重复内容只入库一次；
-   - 缺少标题/URL/时间的记录处理。
-
-### CP3
-
-1. FastAPI 增加 `/api/intel` 或 `/api/v1/intel`；
-2. 前端增加“资讯/情报”信息流；
-3. 显示标题、来源、时间、清洗后摘要、原文链接；
-4. 保留“原始文本/清洗后文本”对照，满足课程验收；
-5. 加入加载态、空态和错误提示。
+本地生产构建实测查询 `600519` 抓取 15 条、入库 14 条，重复查询与改用“贵州茅台”均新增 0 条。[前端截图](intel-comparison-600519.png) · [单页报告](StockInsight_Report.pdf)
 
 ## 8. 已知问题与风险
 
 - 课程服务器地址变更过：当前主机名 `bupt.ibyteai.com`、IP `10.122.239.20`，SSH 端口 `20002`；
 - 主机名 DNS/SSH banner 偶尔不稳定；SSH 超时改用 IP 备用，Web 入口两个都保留；
-- 课程服务器上的 Git 检出最近已同步；接手后先执行 `git pull`，以 `git log -1` 为准；
+- 课程服务器版本以服务器上的 `git log -1` 和 `/api/v1/intel` 实际响应为准；
 - `build:server` 会清空 `backend/static`，重新构建后需要重新上传 `StockInsight_Report.pdf`；
 - 运行 `adapter.py` 会改写 `backend/data/sample_raw_600519.json/jsonp`，这是预期的抓取快照更新；
-- 行情仍是 Mock；CP1 的新闻是真实公开数据，但尚未清洗/去重/入库；
+- 行情为 Mock。资讯使用真实公开搜索片段，覆盖范围受东方财富搜索结果影响；
 - 若 GitHub HTTPS 被网络阻断，可临时使用已验证 edge IP（不保证长期有效）：
   `git -c http.curloptResolve=github.com:443:140.82.112.3 push origin main`；
 - 免费 Render 实例会冷启动；Render 不是当前课程服务器主部署；
@@ -223,7 +211,7 @@ CP1 只保留原始文本，**没有** HTML 清洗、免责声明剔除、SQLite
 
 ## 9. 验收状态
 
-- 后端测试：`17 passed`
+- 后端测试：`20 passed`
 - 前端测试：`6 passed`
 - CP1 命令行：`CP1_PASS: 15 real records`
 - 课程服务器：`/api/health` 返回 200
@@ -245,6 +233,7 @@ curl.exe -sS -o NUL -w "%{http_code}`n" http://bupt.ibyteai.com:21773/
 # 2. v1 API
 curl.exe -sS http://bupt.ibyteai.com:21773/api/v1/health
 curl.exe -sS --get --data-urlencode "q=茅台" http://bupt.ibyteai.com:21773/api/v1/stocks/search
+curl.exe -sS --get --data-urlencode "q=600519" http://bupt.ibyteai.com:21773/api/v1/intel
 
 # 3. CP1（本地）
 cd D:\AAA\StockInsight\backend

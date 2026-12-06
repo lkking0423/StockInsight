@@ -1,8 +1,4 @@
-"""Eastmoney news search adapter.
-
-CP1 only: this module fetches real, public news search results and keeps the
-raw title/content/url/time. Cleaning, deduplication and persistence are CP2.
-"""
+"""Fetch article snippets from Eastmoney's public news search."""
 
 from __future__ import annotations
 
@@ -33,6 +29,7 @@ class RawIntelItem:
     url: str
     published_at: str
     source_id: str = ""
+    media_name: str = ""
 
 
 def normalize_query(raw: str) -> str:
@@ -42,8 +39,14 @@ def normalize_query(raw: str) -> str:
     return match.group(1) if match else value
 
 
+def search_keyword(query: str) -> str:
+    normalized = normalize_query(query)
+    return STOCK_DATA.get(normalized, {}).get("name", normalized)
+
+
 def _jsonp_payload(text: str) -> dict[str, Any]:
     body = text.strip()
+    body = body.removesuffix(";").rstrip()
     if body.startswith("callback(") and body.endswith(")"):
         body = body[len("callback(") : -1]
     return json.loads(body)
@@ -70,14 +73,16 @@ class EastmoneyNewsAdapter:
         text = re.sub(r"<[^>]+>", "", html.unescape(value or ""))
         return text.replace("\xa0", " ").strip()
 
-    def fetch(self, query: str, limit: int = 15) -> list[RawIntelItem]:
+    def fetch(
+        self, query: str, limit: int = 15, *, preserve_markup: bool = False
+    ) -> list[RawIntelItem]:
         normalized = normalize_query(query)
         if not normalized:
             raise ValueError("query must not be empty")
 
         # Searching the Chinese name gives more stock-specific headlines than
         # searching a bare six-digit code. Unknown symbols still use the code.
-        keyword = STOCK_DATA.get(normalized, {}).get("name", normalized)
+        keyword = search_keyword(normalized)
 
         param = {
             "uid": "",
@@ -92,8 +97,8 @@ class EastmoneyNewsAdapter:
                     "sort": "time",
                     "pageIndex": 1,
                     "pageSize": max(limit, 20),
-                    "preTag": "",
-                    "postTag": "",
+                    "preTag": "<em>" if preserve_markup else "",
+                    "postTag": "</em>" if preserve_markup else "",
                 }
             },
         }
@@ -110,21 +115,28 @@ class EastmoneyNewsAdapter:
         response.raise_for_status()
         self.last_raw_jsonp = response.text
         payload = _jsonp_payload(response.text)
-        rows = payload.get("result", {}).get("cmsArticleWebOld") or []
+        result = payload.get("result") if isinstance(payload, dict) else None
+        rows = result.get("cmsArticleWebOld") if isinstance(result, dict) else None
+        if not isinstance(rows, list) or payload.get("code", 0) != 0:
+            raise ValueError("Eastmoney returned an unexpected news response")
 
         items: list[RawIntelItem] = []
-        seen: set[str] = set()
+        seen: set[tuple[str, str, str]] = set()
         for row in rows:
-            title = self._clean_text(str(row.get("title", "")))
-            raw_content = self._clean_text(str(row.get("content", "")))
-            url = str(row.get("url", "")).strip()
-            published_at = str(row.get("date", "")).strip()
-            if not title or not raw_content or not url:
+            if not isinstance(row, dict):
                 continue
-            dedupe_key = f"{title}|{url}|{published_at[:10]}"
-            if dedupe_key in seen:
-                continue
-            seen.add(dedupe_key)
+            title = str(row.get("title") or "")
+            raw_content = str(row.get("content") or "")
+            url = str(row.get("url") or "").strip()
+            published_at = str(row.get("date") or "")
+            if not preserve_markup:
+                title = self._clean_text(title)
+                raw_content = self._clean_text(raw_content)
+                published_at = published_at.strip()
+                dedupe_key = (title, url, published_at[:10])
+                if not title or not raw_content or not url or dedupe_key in seen:
+                    continue
+                seen.add(dedupe_key)
             items.append(
                 RawIntelItem(
                     stock_code=normalized,
@@ -133,7 +145,8 @@ class EastmoneyNewsAdapter:
                     raw_content=raw_content,
                     url=url,
                     published_at=published_at,
-                    source_id=str(row.get("code", "")),
+                    source_id=str(row.get("code") or ""),
+                    media_name=str(row.get("mediaName") or ""),
                 )
             )
             if len(items) >= limit:
@@ -150,7 +163,7 @@ class EastmoneyNewsAdapter:
             "source": self.source,
             "query": query,
             "normalized_query": normalized,
-            "search_keyword": STOCK_DATA.get(normalized, {}).get("name", normalized),
+            "search_keyword": search_keyword(normalized),
             "endpoint": ENDPOINT,
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "count": len(items),

@@ -3,6 +3,7 @@
 frontend/dist/
 frontend/.vite/
 backend/static/
+backend/data/intel.sqlite3*
 npm-debug.log*
 
 # Python

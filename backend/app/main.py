@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from .intel.routes import router as intel_router
 from .market_adapter import market_adapter
 
 from .mock_data import (
@@ -46,8 +47,8 @@ def _cors_origins() -> list[str]:
 app = FastAPI(
     title="StockInsight API",
     description=(
-        "A-share quote demo API. **All quotes are simulated mock data** for a "
-        "course project; they are not real market data."
+        "A-share course project with simulated quotes and real news snippets "
+        "from Eastmoney's public search."
     ),
     version=APP_VERSION,
 )
@@ -194,6 +195,8 @@ def stocks() -> dict[str, object]:
         "disclaimer": MOCK_DISCLAIMER,
     }
 
+
+app.include_router(intel_router)
 
 # Must be added last: the mount catches every non-API path, including "/".
 if STATIC_DIR.is_dir():

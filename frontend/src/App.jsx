@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { API_BASE_URL, fetchStock } from './lib/api'
 import { normalizeCode } from './lib/format'
+import IntelFeed from './components/IntelFeed'
 import StockDashboard from './components/StockDashboard'
 import { ErrorPanel, LoadingState } from './components/States'
 import TerminalClock from './components/TerminalClock'
@@ -23,6 +24,7 @@ const QUICK_CODES = [
 const FALLBACK_SUGGESTIONS = QUICK_CODES.map((item) => item.code)
 
 export default function App() {
+  const [isIntel, setIsIntel] = useState(() => window.location.hash === '#intel')
   const [query, setQuery] = useState(DEFAULT_CODE)
   const [stock, setStock] = useState(null)
   const [status, setStatus] = useState('loading')
@@ -80,6 +82,15 @@ export default function App() {
     return () => controllerRef.current?.abort()
   }, [search])
 
+  useEffect(() => {
+    function syncView() {
+      setIsIntel(window.location.hash === '#intel')
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+    window.addEventListener('hashchange', syncView)
+    return () => window.removeEventListener('hashchange', syncView)
+  }, [])
+
   function handleSubmit(event) {
     event.preventDefault()
     void search(query)
@@ -109,14 +120,10 @@ export default function App() {
         </div>
 
         <div className="topbar-meta">
-          <span className={`feed-state ${apiState}`}>
-            <i />
-            {status === 'success'
-              ? 'MOCK FEED ONLINE'
-              : status === 'error'
-                ? 'FEED INTERRUPTED'
-                : 'CONNECTING'}
-          </span>
+          <nav className="view-nav" aria-label="页面">
+            <a href="#quote" aria-current={isIntel ? undefined : 'page'}>行情</a>
+            <a href="#intel" aria-current={isIntel ? 'page' : undefined}>场外资讯</a>
+          </nav>
           <TerminalClock />
           <a
             className="docs-link"
@@ -130,7 +137,12 @@ export default function App() {
         </div>
       </header>
 
-      <main>
+      {isIntel ? (
+        <main>
+          <IntelFeed initialQuery={stock?.code ?? normalizeCode(query) ?? DEFAULT_CODE} />
+        </main>
+      ) : (
+      <main className="quote-page">
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">
@@ -277,11 +289,12 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
       <footer>
         <div>
           <span className="footer-mark">STOCK//INSIGHT</span>
-          <span>教学演示项目 · 非真实行情 · 不构成投资建议</span>
+          <span>教学演示项目 · 行情为模拟数据 · 资讯来自公开新闻</span>
         </div>
         <a href={`${API_BASE_URL}/api/health`} target="_blank" rel="noreferrer">
           <Server size={13} />

@@ -21,11 +21,11 @@ function messageFromPayload(payload, status) {
   return `请求失败（HTTP ${status}），请稍后重试。`
 }
 
-export async function fetchStock(code, { signal } = {}) {
+async function getJson(path, { signal } = {}) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/stock/${encodeURIComponent(code)}`, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       signal,
@@ -41,7 +41,8 @@ export async function fetchStock(code, { signal } = {}) {
   let payload = null
   try {
     payload = await response.json()
-  } catch {
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
     // A non-JSON gateway/proxy response is handled by the status branch below.
   }
 
@@ -52,12 +53,26 @@ export async function fetchStock(code, { signal } = {}) {
     })
   }
 
-  if (!payload || !Array.isArray(payload.history)) {
+  return { payload, status: response.status }
+}
+
+export async function fetchStock(code, options) {
+  const { payload, status } = await getJson(`/api/stock/${encodeURIComponent(code)}`, options)
+  if (!Array.isArray(payload?.history)) {
     throw new ApiError('后端返回的数据格式不完整，请检查 API 响应。', {
-      status: response.status,
+      status,
       payload,
     })
   }
 
+  return payload
+}
+
+export async function fetchIntel(query, options) {
+  const params = new URLSearchParams({ q: query })
+  const { payload, status } = await getJson(`/api/v1/intel?${params}`, options)
+  if (!Array.isArray(payload?.items)) {
+    throw new ApiError('资讯响应格式不完整，请稍后重试。', { status, payload })
+  }
   return payload
 }

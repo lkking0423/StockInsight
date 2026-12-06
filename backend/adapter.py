@@ -13,8 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from app.intel.eastmoney import EastmoneyNewsAdapter, normalize_query
-from app.mock_data import STOCK_DATA
+from app.intel.eastmoney import EastmoneyNewsAdapter, normalize_query, search_keyword
 
 
 def main() -> int:
@@ -41,7 +40,7 @@ def main() -> int:
     print("CP1 · 场外信息源抓取")
     print(f"源站: 东方财富新闻搜索 ({adapter.source})")
     normalized = normalize_query(args.query)
-    keyword = STOCK_DATA.get(normalized, {}).get("name", normalized)
+    keyword = search_keyword(normalized)
     print(f"查询: {args.query} -> {normalized}（搜索词：{keyword}）")
     print(f"条数: {len(items)}（CP1 要求 >= 10）")
     print("=" * 78)

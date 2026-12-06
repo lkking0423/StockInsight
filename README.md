@@ -3,9 +3,10 @@
 [![Course Server](https://img.shields.io/badge/Course_Server-21773-42f0b2?style=flat-square)](http://bupt.ibyteai.com:21773/)
 [![CI](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml/badge.svg)](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml)
 
-> 一个前后端分离的 A 股行情查询课程项目：React + Vite 负责交互与可视化，FastAPI 提供 REST API，所有行情均为**明确标注的模拟数据**。
+StockInsight 是 A 股课程项目，支持模拟行情查询和真实财经新闻检索。React + Vite 负责展示，FastAPI 负责查询、清洗与存储。
 
 - **课程服务器（校园网/VPN，课堂验收）**：<http://bupt.ibyteai.com:21773/>（IP 备用：<http://10.122.239.20:21773/>）
+- **场外资讯验收**：[学校服务器](http://bupt.ibyteai.com:21773/#intel) · [校园网 IP 备用](http://10.122.239.20:21773/#intel)
 - **课程服务器报告**：<http://bupt.ibyteai.com:21773/StockInsight_Report.pdf>
 - **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
 - **代码仓库**：<https://github.com/lkking0423/StockInsight>
@@ -22,13 +23,13 @@
 
 - **前端**：React 19、Vite 6、Recharts、Lucide Icons
 - **后端**：Python 3.12/3.14、FastAPI、Pydantic、Uvicorn
-- **数据**：行情为 10 只 A 股的确定性 Mock JSON；CP1 场外新闻来自东方财富真实搜索结果
+- **数据**：行情为 10 只 A 股的确定性 Mock JSON。场外资讯来自东方财富公开新闻搜索，存入 SQLite。
 - **测试**：pytest + Vitest
 - **部署**：Vercel（前端）+ Render（后端），配置见 [render.yaml](render.yaml) 与 [frontend/vercel.json](frontend/vercel.json)；课程服务器单端口部署见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)
 
-> **数据声明**：行情价格、涨跌幅、成交量与历史走势均为模拟数据；CP1 的场外新闻标题、时间、链接和正文片段来自东方财富公开搜索结果，仅用于课程演示，不构成任何投资建议。
+> **数据声明**：价格、涨跌幅、成交量与历史走势均为模拟行情。新闻保留来源媒体和原文链接，页面展示东财搜索返回的片段。
 
-> **课程基座 API 说明**：CP1 不调用课程提供的基座 API，而是使用公开的东方财富新闻搜索；如后续接入课程 API，仅限本课程作业使用，避免占用其他用途的配额。
+> 资讯采集仅使用东方财富公开新闻搜索，课程基座 API 用量为 0。
 
 ## 当前进度（两次作业）
 
@@ -37,9 +38,9 @@
 | 上节课 | Mock 行情查询、前后端分离、课程服务器单端口部署、1 页报告 | ✅ 已完成 |
 | 上节课指导对齐 | 新增 `/api/v1` 契约、股票搜索、`MarketDataAdapter` 适配器层 | ✅ 已完成 |
 | 本节课 CP1 | 东方财富真实新闻抓取，命令行输出 15 条含标题/时间/URL/原始正文 | ✅ 已完成 |
-| 本节课 CP2 / CP3 | HTML 清洗、SQLite 去重入库、前端信息流 | ⏳ 下一阶段 |
+| 本节课 CP2 / CP3 | HTML 清洗、SQLite 去重入库、前端场外资讯 | ✅ 本地端到端验证通过 |
 
-CP1 的完整说明与终端证据见 [docs/CP1.md](docs/CP1.md)；项目状态、服务器与下一阶段交接见 [docs/HANDOFF.md](docs/HANDOFF.md)。
+CP1 的说明与终端证据见 [docs/CP1.md](docs/CP1.md)。本次提交证据为 [600519 原始／清洗对照截图](docs/intel-comparison-600519.png)和[一页纸报告](docs/StockInsight_Report.pdf)。项目状态与服务器入口见 [docs/HANDOFF.md](docs/HANDOFF.md)。
 
 ## 2. 目录结构
 
@@ -52,10 +53,13 @@ StockInsight/
 │   │   ├── market_adapter.py# 行情适配器（当前 Mock，可换真实源）
 │   │   ├── models.py        # Pydantic 响应契约
 │   │   └── intel/
-│   │       └── eastmoney.py # CP1 东方财富真实新闻适配器
+│   │       ├── eastmoney.py  # 东方财富公开新闻适配器
+│   │       ├── cleaner.py    # 文本清洗与内容哈希
+│   │       ├── store.py      # SQLite 原始、清洗与查询关联
+│   │       └── routes.py     # 资讯检索与故障回退
 │   ├── adapter.py           # CP1 命令行入口
-│   ├── data/                # CP1 原始抓取快照
-│   ├── tests/               # 接口、v1、CP1 解析测试
+│   ├── data/                # CP1 快照与本地 SQLite 数据
+│   ├── tests/               # 行情、资讯与清洗去重测试
 │   ├── requirements.txt
 │   ├── requirements-dev.txt
 │   └── .env.example
@@ -160,6 +164,7 @@ Invoke-RestMethod http://127.0.0.1:8000/api/stock/600519 |
 | GET | `/api/v1/stocks/search?q=茅台` | 按代码/中文名搜索 | 200 |
 | GET | `/api/v1/stocks/{code}/quote` | v1 单股报价 | 200 / 404 |
 | GET | `/api/v1/stocks/{code}/history?range=1M` | v1 历史收盘序列 | 200 / 404 |
+| GET | `/api/v1/intel?q=600519` | 抓取新闻、清洗去重入库和返回资讯 | 200 / 422 / 502 |
 | GET | `/docs` | Swagger UI | 200 |
 
 > `/api/v1` 是上节课指导书建议的契约；旧的 `/api/stock/{code}` 保留给已经上线的前端，避免破坏课程服务器部署。
@@ -222,12 +227,18 @@ Invoke-RestMethod http://127.0.0.1:8000/api/stock/600519 |
 
 ### 5.5 本节课 CP1：真实场外新闻
 
-[adapter.py](backend/adapter.py) 调用 [eastmoney.py](backend/app/intel/eastmoney.py) 的东方财富新闻搜索接口。它会搜索 `600519` 对应的中文名“贵州茅台”，按时间取回真实新闻，并保留标题、发布时间、URL 和原始正文片段；原始快照写入 `backend/data/sample_raw_600519.json`。这一阶段只做“真实原文”，清洗、去重入库和前端信息流按 CP2/CP3 继续。
+[adapter.py](backend/adapter.py) 调用 [eastmoney.py](backend/app/intel/eastmoney.py) 的东方财富新闻搜索接口，并把 CP1 命令行快照写入 `backend/data/sample_raw_600519.json` 和相应 JSONP。
+
+### 5.6 本节课 CP2 / CP3：场外资讯
+
+本地启动两端后，在页面顶部切换到「场外资讯」。输入 `600519`、`贵州茅台` 或 `量子通信`，点击「搜索资讯」，再在任意一条结果点击「查看原始文本」。也可直接请求 `GET /api/v1/intel?q=600519`。
+
+接口最多抓取 15 条片段，并在同一事务保存原始和清洗文本，通过原文链接和清洗文本 SHA-256 哈希去重。数据库默认位于 `backend/data/intel.sqlite3`，可用 `STOCKINSIGHT_INTEL_DB` 指向可写的持久化目录。源站超时或返回异常时，接口可返回该查询的已入库记录，页面会标记；无记录则提示重试。
 
 ## 6. 测试
 
 ```powershell
-# 后端：17 个测试
+# 后端：20 个测试
 cd backend
 .\.venv\Scripts\python.exe -m pytest
 
@@ -239,7 +250,7 @@ npm test
 npm run build
 ```
 
-测试覆盖：健康检查、正常股票、代码归一化、未知/非法代码 404、CORS 预检、Mock 声明、v1 搜索/报价/历史、CP1 JSONP 解析与原始样例、前端请求成功/失败、数字格式化与历史切片。
+测试覆盖行情契约、CORS、CP1 JSONP、资讯清洗与重复写入、缺失字段、上游故障回退和空结果，以及前端请求与格式化。
 
 ## 7. 环境变量
 
@@ -307,6 +318,7 @@ Invoke-RestMethod https://<服务名>.onrender.com/api/health
 - [x] 云端网页已上线
 - [x] 课程服务器 `21773` 端口可访问
 - [x] CP1 真实新闻抓取可打印至少 10 条记录
+- [x] CP2 / CP3 真实新闻清洗、去重入库与前端对照
 - [x] LaTeX 报告控制在一页以内
 
 ## 10. LaTeX 报告
@@ -323,17 +335,8 @@ D:\texlive\2026\bin\windows\xelatex.exe StockInsight_Report.tex
 
 ## 11. 已知限制
 
-- 只有 10 只演示股票，没有接入真实行情源、数据库、登录或自选股；
-- 行情价格、涨跌幅、成交量、市值均为 Mock；CP1 仅抓取并保存原始新闻，尚未清洗、去重入库或在页面展示；
+- 模拟行情覆盖 10 只股票。资讯查询支持自由关键词，覆盖范围与排序受东方财富分词和搜索结果影响。
+- 资讯存储范围为搜索结果中返回的新闻片段，全文可通过原文链接阅读。
 - 免费 Render 实例会冷启动，首次 API 请求可能较慢；
 - 上节课指导书中的 K 线/成交量视觉是推荐方案，本项目当前仍使用 Recharts 面积折线图；
 - 本项目用于课程演示，不构成投资建议。
-
-## 12. 本节课 CP2 / CP3 待办
-
-CP1 已完成，后续按本节课指导书的思路继续：
-
-1. `cleaner.py`：HTML 清洗、空白折叠、免责声明剔除、`sha256` 去重；
-2. SQLite：同时保存 `raw_content` 与 `clean_content`，`content_hash UNIQUE`；
-3. `/api/intel/fetch` 与 `/api/intel`；
-4. 前端信息流、原始/清洗后文本切换、抓取统计截图。

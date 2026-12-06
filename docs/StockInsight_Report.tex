@@ -1,141 +1,60 @@
-\documentclass[10pt,a4paper]{ctexart}
-
-% ---------- Page & typography ----------
-\usepackage[top=10mm,bottom=9mm,left=12mm,right=12mm]{geometry}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{multicol}
-\usepackage{xcolor}
-\usepackage{hyperref}
-\usepackage{enumitem}
-\usepackage{titlesec}
-
-\hypersetup{hidelinks}
+\documentclass[a4paper,UTF8,10pt]{ctexart}
+\usepackage[top=14mm,bottom=14mm,left=19mm,right=19mm]{geometry}
+\usepackage{booktabs,graphicx,hyperref,titlesec,xcolor}
+\definecolor{reportink}{HTML}{15282D}
+\hypersetup{colorlinks=true,urlcolor=reportink}
 \pagestyle{empty}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0pt}
-\setlength{\columnsep}{5mm}
-\setlength{\columnseprule}{0.25pt}
-\renewcommand{\columnseprulecolor}{\color{gray!40}}
-\renewcommand{\arraystretch}{1.0}
-\setlist[itemize]{leftmargin=1.1em,itemsep=0pt,topsep=1pt,parsep=0pt}
-
-\titleformat{\section}
-  {\normalfont\bfseries\small}
-  {\thesection}{0.5em}{}
-\titlespacing*{\section}{0pt}{1.6mm}{0.6mm}
-\titleformat{\subsection}
-  {\normalfont\bfseries\scriptsize}
-  {\thesubsection}{0.4em}{}
-\titlespacing*{\subsection}{0pt}{1.1mm}{0.2mm}
-
-\newcommand{\code}[1]{\texttt{#1}}
-\setlength{\emergencystretch}{1.5em}
+\setlength{\emergencystretch}{1em}
+\titleformat{\section}{\normalsize\bfseries\color{reportink}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.3mm}{0.8mm}
 
 \begin{document}
-
-% ---------- Title block ----------
-\vspace*{-5mm}
 \begin{center}
-  {\LARGE\bfseries StockInsight：基于 React 与 FastAPI 的 A 股行情查询系统}\\[1mm]
-  {\small StockInsight: A Full-Stack A-Share Quote Query System}\\[1.6mm]
-  {\footnotesize 姓名：\underline{林康锴}\quad
-   学号：\underline{2026111773}\quad
-   2026 年 12 月}\\[0.4mm]
-  {\scriptsize 在线系统：\url{http://bupt.ibyteai.com:21773/}\quad
-   代码：\url{https://github.com/lkking0423/StockInsight}}
+  {\Large\bfseries\color{reportink} StockInsight 的 A 股场外资讯采集与展示}\\[1.6mm]
+  {\small 林康锴 \quad 2026111773 \quad 2026年12月6日}\\[0.8mm]
+  {\small \href{https://github.com/lkking0423/StockInsight}{项目仓库}
+   \quad\textbar\quad \href{http://bupt.ibyteai.com:21773/\#intel}{学校服务器}
+   \quad\textbar\quad \href{https://so.eastmoney.com/}{东方财富新闻搜索}}
 \end{center}
-\vspace{-2.4mm}
-\noindent\rule{\textwidth}{0.6pt}
+\vspace{-1mm}
+\noindent\rule{\linewidth}{0.55pt}
 
-\begin{center}
-\begin{minipage}{0.96\textwidth}
-{\fontsize{8.3}{10.1}\selectfont
-\textbf{摘\quad 要：}针对 Web 课程中“前后端分离”链路难以完整落地的问题，本文实现 StockInsight：React 19 + Vite 前端与 Python 3.12/3.14 + FastAPI 后端，以确定性 Mock 数据提供统一 JSON 契约，并完成输入校验、加载/错误状态与 Recharts 走势图。系统通过 17 项后端测试、6 项前端测试、生产构建和 Edge 端到端验证，并部署到课程服务器 21773 端口；50 次请求的 P95 延迟为 27.7\,ms，桌面与移动端均无横向溢出。所有行情均明确标注为模拟数据。
-\par\smallskip
-\textbf{关键词：}前后端分离；FastAPI；React；Mock 数据；数据可视化；端到端测试
+{\small
+\noindent\textbf{摘要}\quad 在 StockInsight 模拟行情系统中接入东方财富公开新闻搜索，建立按股票代码或关键词触发的采集、清洗、持久化和展示流程。贵州茅台首次抓取15条片段，SQLite 新增14条记录，重复查询新增0条。页面支持逐条查看原始片段与清洗结果。\par
+\noindent\textbf{关键词}\quad A股、财经新闻、文本清洗、去重、SQLite
 }
-\end{minipage}
-\end{center}
-\vspace{-2.6mm}
-\noindent\rule{\textwidth}{0.4pt}
-\vspace{0.2mm}
-
-{\fontsize{7.92}{9.45}\selectfont
-\begin{multicols}{2}
 
 \section{引言}
-
-股票行情查询涵盖 REST API、异步请求、异常处理与数据可视化，是 Web 课程的综合载体。真实行情依赖密钥、付费额度或交易权限，纯静态页面又无法证明“前端输入 $\rightarrow$ 后端处理 $\rightarrow$ 前端渲染”的链路，因此本文以可复现的 Mock 数据为基础，构建能启动、能通信、能容错、可部署的前后端分离系统。
-
-主要工作有三点：第一，采用 React/Vite 与 FastAPI 分离架构，前端通过环境变量定位后端，后端以 CORS 白名单放行本地与 Vercel 域名；第二，成功响应包含代码、名称、价格、涨跌幅、成交量与 90 个交易日的模拟收盘价，未知代码返回结构化 404；第三，以 pytest、Vitest 和 Edge 无头浏览器验证功能，并完成 Render/Vercel 公网部署与课程服务器单端口部署。
+财经新闻补充了价格序列无法表达的公司事件与行业背景。搜索结果携带高亮标签、冗余空白或编辑尾注，重复采集也会膨胀数据量。本文在现有 React 与 FastAPI 系统中保留可追溯的原始片段，并生成适合检索列表展示的纯文本。
 
 \section{方法}
-
-\subsection{总体架构}
-
-系统采用浏览器/服务器架构。React 单页应用负责输入、状态机与图表；浏览器使用 \code{fetch()} 请求 \code{/api/stock/\{code\}}；FastAPI 校验代码，从 \code{mock\_data.py} 的 10 只股票中读取记录，由 Pydantic 序列化；历史价格用固定随机种子生成。前后端分别位于 \code{frontend/} 与 \code{backend/}，可独立安装与部署。请求链路为：浏览器 UI $\rightarrow$ React 状态机 $\rightarrow$ REST/JSON $\rightarrow$ FastAPI $\rightarrow$ Mock Store。
-
-\subsection{接口契约与异常语义}
-
-后端提供 \code{GET /api/health}、\code{GET /api/stock/\{code\}}、\code{GET /api/stocks} 与 \code{/docs}。\code{normalize\_code()} 将 \code{600519.SH}、\code{sh600519} 统一为六位代码；格式错误或代码不在演示池时返回 HTTP 404，并在 \code{detail} 中给出 \code{error}、\code{message} 与 \code{suggestions}，而不是 500 或空页面。成功响应显式携带 \code{is\_mock=true}、\code{data\_source="SIMULATED\_DEMO\_DATA"} 与免责声明。CORS 通过 \code{ALLOWED\_ORIGINS} 配置，默认放行本地 5173/4173 端口；\code{ALLOWED\_ORIGIN\_REGEX} 可选放行 \code{*.vercel.app} 预览域名。
-
-\subsection{前端交互与视觉设计}
-
-前端使用 \code{loading / success / error} 状态机：提交后进入加载态并清空旧结果，成功渲染行情面板，失败展示可操作的错误卡片；\code{AbortController} 取消上一次请求，避免旧响应覆盖新结果。输入不合法时本地即时提示，不发送无意义请求。图表使用 Recharts 的 \code{AreaChart}，1M/3M 按钮真实切换 30/90 个数据点。视觉上采用暗黑金融终端风格：近黑背景、等宽数字、细网格、薄荷绿结构色，并遵循 A 股“红涨绿跌”惯例；Mock 标识在页眉、行情卡和免责声明中重复出现，桌面端与移动端分别采用双栏和单栏布局。
-
-\subsection{工程与部署}
-
-仓库提供依赖、环境变量样例、Render Blueprint 与 Vercel 配置；GitHub Actions 在推送时执行 pytest、Vitest 与构建。公网版由 Vercel 托管前端、Render 托管 API；课程服务器版把 Vite 产物放入 \code{backend/static}，由 FastAPI 同源托管页面与 \code{/api}，监听 \code{21773}，无需 CORS。
+用户提交股票代码或关键词后，FastAPI 请求东方财富最多15条公开新闻片段。已知代码映射到股票中文名，自由关键词直接检索。系统解析 HTML、移除高亮标签及匹配到的免责声明等尾注，并折叠空白。缺失标题、片段或有效链接的记录跳过，发布时间可留空。SQLite 在同一事务保存原始与清洗记录，以原文链接和清洗文本的 SHA-256 哈希去重，并保留查询与记录的关联。React 按发布时间展示媒体、标题、清洗片段和原文链接。源站故障时，页面标记已入库结果。
 
 \section{实验}
-
-\subsection{实验环境与测试方法}
-
-实验在 Windows 11 上完成，运行时为 Node.js 24.21、Python 3.12.14，浏览器为 Microsoft Edge 无头模式，排版使用 TeX Live 2026 的 XeLaTeX。测试分四层：pytest 验证接口与错误契约；Vitest 验证请求封装、代码归一化和格式化；\code{vite build} 验证生产构建；Playwright Core 驱动 Edge 执行真实点击与输入，并监听 \code{console}、\code{pageerror}、\code{requestfailed} 与 \code{/api/} 响应。
-
-\subsection{实验结果}
-
-后端 17 项测试全部通过，覆盖健康检查、正常响应、代码归一化、未知/非法代码 404、CORS 预检、v1 搜索/报价/历史与 CP1 解析；前端 6 项测试全部通过；生产构建转换 2001 个模块，主 JS 656.7\,KB（gzip 189.5\,KB）。Edge 端到端测试依次查询 \code{600519}、\code{300750}、\code{999999} 并输入 \code{abc}：前两次分别渲染贵州茅台（¥1,588.00，+1.63\%）与宁德时代（¥268.40，-1.72\%），第三次显示友好 404，第四次显示本地校验提示；课程服务器入口返回 200，无页面异常、请求失败或横向溢出。50 次顺序请求的中位延迟为 14.8\,ms，P95 为 27.7\,ms（表~1）。
-
+在 Windows 上运行本地单端口生产构建，12月6日约14:51（北京时间）分别查询股票代码、股票名称与自由关键词，统计抓取量、返回量和新增量（表1）。贵州茅台的14条保留记录均可见清洗差异。后端20项和前端6项自动测试通过。Edge 桌面及移动视口均可展开对照，页面无横向溢出。
 \begin{center}
-\scriptsize
-\begin{tabular}{@{}p{0.57\linewidth}p{0.36\linewidth}@{}}
+\small
+\textbf{表 1}\quad 真实新闻查询与去重实验\\[0.7mm]
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-验证项 & 结果 \\
+输入 & 抓取片段 & 返回记录 & SQLite 新增 \\
 \midrule
-自动化测试 & 后端 17/17，前端 6/6 \\
-生产构建 & 成功，gzip 189.5\,KB \\
-Edge 端到端 & 4/4 场景，无异常 \\
-性能与布局 & P95 27.7\,ms，0 溢出 \\
+600519（首次） & 15 & 14 & 14 \\
+600519（重复） & 15 & 14 & 0 \\
+贵州茅台 & 15 & 14 & 0 \\
+量子通信 & 15 & 14 & 14 \\
 \bottomrule
-\end{tabular}\\[0.7mm]
-{\bfseries 表 1}\quad 验证结果汇总
+\end{tabular}
 \end{center}
-
+\vspace{-1mm}
 \begin{center}
-\includegraphics[width=0.82\linewidth]{figure-dashboard.png}\\[-0.5mm]
-{\bfseries 图 1}\quad 桌面端行情面板（600519，模拟数据）
+\includegraphics[width=0.94\linewidth,trim=55bp 85bp 55bp 101bp,clip]{intel-comparison-600519.png}\\[0.6mm]
+{\small\textbf{图 1}\quad 600519 的原始与清洗片段对照，左栏保留源站高亮标签}
 \end{center}
-
-\subsection{结果讨论与局限}
-
-结果表明，系统已跑通“输入代码 $\rightarrow$ 后端返回 JSON $\rightarrow$ 前端渲染卡片与图表”的主链路，并对无效输入、未知代码与网络失败给出可理解反馈。局限有三：数据仅覆盖 10 只股票且全部为 Mock；历史序列只跳过周末，未完整建模法定节假日；免费 Render 实例存在冷启动。后续可接入 AkShare 等真实数据源，加入缓存与自选股，并把 Mock 层替换为可测试的 Repository 接口。
+\vspace{-1mm}
 
 \section{结论}
-
-本文完成了一个可运行、可测试、可部署的 A 股行情查询系统。React 与 FastAPI 职责边界清晰，环境变量和 CORS 使本地与云端配置解耦，结构化错误契约让失败路径同样可用；自动化测试与浏览器端到端验证为“项目确实能跑”提供了证据。该系统可作为前后端分离入门项目，也可作为接入真实行情、数据库和用户系统的工程骨架。
-
-\vspace{0.5mm}
-{\fontsize{6.6}{7.7}\selectfont
-\noindent\textbf{参考文献}\quad
-[1] FastAPI Docs. \url{https://fastapi.tiangolo.com/}\quad
-[2] React Docs. \url{https://react.dev/}\quad
-[3] Vercel. \url{https://vercel.com/docs/frameworks/vite}
-}
-
-\end{multicols}
-}
-
+系统完成了真实财经新闻从查询到持久化、再到前端对照的闭环。采集覆盖单一公开来源的搜索片段，查询可用性和检索范围受源站限制。
 \end{document}
