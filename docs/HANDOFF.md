@@ -35,10 +35,10 @@ IP 备用：
 http://10.122.239.20:21773/
 ```
 
-> 2026-12-06 实测两个入口都返回 HTTP 200。主机名 DNS 在部分网络不稳定；SSH 主机名偶尔会卡在 banner，此时改用 IP `10.122.239.20`，登录端口仍是 `20002`。
+> 2026-12-06 实测：IP `10.122.239.20` 稳定返回 200；主机名曾返回 200，但当前网络解析会漂移到 `198.18.0.32` 并超时。**优先尝试主机名，失败立刻切 IP**。SSH 主机名偶尔会卡在 banner，同样改用 IP，端口仍是 `20002`。
 
-- API 文档：`http://bupt.ibyteai.com:21773/docs`
-- 报告 PDF：`http://bupt.ibyteai.com:21773/StockInsight_Report.pdf`
+- API 文档：`http://bupt.ibyteai.com:21773/docs`（备用 `http://10.122.239.20:21773/docs`）
+- 报告 PDF：`http://bupt.ibyteai.com:21773/StockInsight_Report.pdf`（备用 `http://10.122.239.20:21773/StockInsight_Report.pdf`）
 - 备用公网 Vercel：<https://stock-insight-orcin.vercel.app/>（当前网络未复核，课堂验收以课程服务器为准）
 - Render API：<https://stockinsight-api.onrender.com/docs>
 
