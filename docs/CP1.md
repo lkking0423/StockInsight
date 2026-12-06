@@ -10,7 +10,7 @@
 
 ## 实现
 
-- 数据源：东方财富新闻搜索 `search-api-web.eastmoney.com`
+- 数据源：东方财富新闻搜索 `search-api-web.eastmoney.com`（不调用课程基座 API）
 - 适配器：`backend/app/intel/eastmoney.py`
 - 命令行入口：`backend/adapter.py`
 - 查询：`600519`

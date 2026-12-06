@@ -1,12 +1,12 @@
 # StockInsight · A-Share Terminal
 
-[![Course Server](https://img.shields.io/badge/Course_Server-21773-42f0b2?style=flat-square)](http://10.122.244.107:21773/)
+[![Course Server](https://img.shields.io/badge/Course_Server-21773-42f0b2?style=flat-square)](http://bupt.ibyteai.com:21773/)
 [![CI](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml/badge.svg)](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml)
 
 > 一个前后端分离的 A 股行情查询课程项目：React + Vite 负责交互与可视化，FastAPI 提供 REST API，所有行情均为**明确标注的模拟数据**。
 
-- **课程服务器（校园网/VPN，课堂验收）**：<http://10.122.244.107:21773/>
-- **课程服务器报告**：<http://10.122.244.107:21773/StockInsight_Report.pdf>
+- **课程服务器（校园网/VPN，课堂验收）**：<http://bupt.ibyteai.com:21773/>（IP 备用：<http://10.122.239.20:21773/>）
+- **课程服务器报告**：<http://bupt.ibyteai.com:21773/StockInsight_Report.pdf>
 - **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
 - **代码仓库**：<https://github.com/lkking0423/StockInsight>
 - **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
@@ -27,6 +27,8 @@
 
 > **数据声明**：行情价格、涨跌幅、成交量与历史走势均为模拟数据；CP1 的场外新闻标题、时间、链接和正文片段来自东方财富公开搜索结果，仅用于课程演示，不构成任何投资建议。
 
+> **课程基座 API 说明**：CP1 不调用课程提供的基座 API，而是使用公开的东方财富新闻搜索；如后续接入课程 API，仅限本课程作业使用，避免占用其他用途的配额。
+
 ## 当前进度（两次作业）
 
 | 阶段 | 内容 | 状态 |
@@ -36,7 +38,7 @@
 | 本节课 CP1 | 东方财富真实新闻抓取，命令行输出 15 条含标题/时间/URL/原始正文 | ✅ 已完成 |
 | 本节课 CP2 / CP3 | HTML 清洗、SQLite 去重入库、前端信息流 | ⏳ 下一阶段 |
 
-CP1 的完整说明与终端证据见 [docs/CP1.md](docs/CP1.md)。
+CP1 的完整说明与终端证据见 [docs/CP1.md](docs/CP1.md)；项目状态、服务器与下一阶段交接见 [docs/HANDOFF.md](docs/HANDOFF.md)。
 
 ## 2. 目录结构
 
