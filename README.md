@@ -10,6 +10,7 @@
 - **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
 - **代码仓库**：<https://github.com/lkking0423/StockInsight>
 - **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
+- **交接文档**：[docs/HANDOFF.md](docs/HANDOFF.md)
 
 > 课程服务器版本使用单端口 21773：FastAPI 同时托管前端静态页面和 `/api`，部署步骤见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)。Vercel 域名在部分校园网络可能受 DNS 解析影响，此时请直接使用课程服务器地址。免费 Render 实例空闲后会休眠，首次打开可能需要约 50 秒唤醒。
 

@@ -2,7 +2,12 @@
 
 更新时间：2026-12-06  
 项目目录：`D:\AAA\StockInsight`  
-仓库：<https://github.com/lkking0423/StockInsight>
+仓库：<https://github.com/lkking0423/StockInsight>  
+交接基线：以 GitHub `main` 最新提交为准（本文件维护于 2026-12-06）
+
+> **接手先读**：本文件 → [README](../README.md) → [CP1.md](CP1.md) → [CLASS_SERVER.md](CLASS_SERVER.md)。
+>
+> **资源约束**：本课程提供的基座 API 仅用于本门课程，禁止拿去做其他用途。当前 CP1 只使用东方财富公开新闻搜索，不调用课程基座 API。
 
 ## 1. 当前结论
 
@@ -18,30 +23,31 @@ CP1 详细说明和证据：[docs/CP1.md](CP1.md)。
 
 ## 2. 在线地址
 
-课程服务器（校园网/VPN）：
-
-```text
-http://10.122.239.20:21773/
-```
-
-主机名：
+课程服务器（校园网/VPN），**优先使用主机名**：
 
 ```text
 http://bupt.ibyteai.com:21773/
 ```
 
-> 当前这台机器访问主机名会出现 DNS 异常，IP `10.122.239.20` 实测稳定可用；部分校园网络可能相反。两个地址都保留。
+IP 备用：
 
-- API 文档：`http://10.122.239.20:21773/docs`
-- 报告 PDF：`http://10.122.239.20:21773/StockInsight_Report.pdf`
-- 备用公网 Vercel：<https://stock-insight-orcin.vercel.app/>（当前从本机访问返回 403，未复核）
+```text
+http://10.122.239.20:21773/
+```
+
+> 2026-12-06 实测两个入口都返回 HTTP 200。主机名 DNS 在部分网络不稳定；SSH 主机名偶尔会卡在 banner，此时改用 IP `10.122.239.20`，登录端口仍是 `20002`。
+
+- API 文档：`http://bupt.ibyteai.com:21773/docs`
+- 报告 PDF：`http://bupt.ibyteai.com:21773/StockInsight_Report.pdf`
+- 备用公网 Vercel：<https://stock-insight-orcin.vercel.app/>（当前网络未复核，课堂验收以课程服务器为准）
 - Render API：<https://stockinsight-api.onrender.com/docs>
 
 ## 3. 服务器与部署
 
 | 项目 | 值 |
 |---|---|
-| SSH 主机 | `10.122.239.20` |
+| SSH 主机（优先） | `bupt.ibyteai.com` |
+| SSH 主机（备用） | `10.122.239.20` |
 | SSH 端口 | `20002` |
 | SSH 用户 | `s2026111773`（小写 `s`） |
 | SSH 密码 | 不在仓库中，由项目所有者保管 |
@@ -54,8 +60,14 @@ http://bupt.ibyteai.com:21773/
 服务器上启动/重启：
 
 ```bash
-ssh -p 20002 s2026111773@10.122.239.20
+ssh -p 20002 s2026111773@bupt.ibyteai.com
 ~/start_stockinsight.sh
+```
+
+若主机名 banner 超时：
+
+```bash
+ssh -p 20002 s2026111773@10.122.239.20
 ```
 
 本机启动（开发）：
@@ -153,7 +165,23 @@ CP1_PASS: 15 real records
 
 CP1 只保留原始文本，**没有** HTML 清洗、免责声明剔除、SQLite 去重入库和前端展示。
 
-## 6. CP2 / CP3 待办
+## 6. 上节课指导对齐的边界
+
+已补齐：
+
+- `/api/v1` 健康检查、搜索、报价、历史接口；
+- `MarketDataAdapter` 适配器层（当前 `MockMarketAdapter`）；
+- 旧 `/api/stock/{code}` 保留，课程服务器前端不需要改环境变量。
+
+**没有做**：
+
+- 没有把现有 Recharts 面积图重做成 Lightweight Charts 的 K 线 + 成交量；
+- 没有整体重做 Apple 风格 UI；
+- 没有接入 AkShare/Tushare 真实行情。
+
+原因：上节课原始硬性底线是“Mock 行情 + 前后端链路 + 部署”，现有页面已满足；K 线和 Apple 视觉是指导书中的推荐/增强项。如果老师按指导书逐项评分，下一阶段优先补 K 线、成交量、MA/MACD，而不是先动 CP2。
+
+## 7. CP2 / CP3 待办
 
 ### CP2
 
@@ -180,17 +208,20 @@ CP1 只保留原始文本，**没有** HTML 清洗、免责声明剔除、SQLite
 4. 保留“原始文本/清洗后文本”对照，满足课程验收；
 5. 加入加载态、空态和错误提示。
 
-## 7. 已知问题与风险
+## 8. 已知问题与风险
 
-- 课程服务器 IP 近期变更过：旧 `.244.107` 已不可用，当前 `.239.20` 可用；主机名在部分网络 DNS 异常。
-- Vercel 公网页当前本机访问返回 **403**，未复核；课程验收优先使用课程服务器。
-- 服务器上的 Git 检出可能落后于 GitHub 的 docs 提交；代码以 `backend/app` 为准。
-- `build:server` 会清空 `backend/static`，重新构建后需要重新上传 `StockInsight_Report.pdf`。
-- 运行 `adapter.py` 会改写 `backend/data/sample_raw_600519.json/jsonp`，这是预期的抓取快照更新。
-- 行情仍是 Mock；CP1 的新闻是真实公开数据，但尚未清洗/去重/入库。
-- 免费 Render 实例会冷启动；Render 不是当前课程服务器主部署。
+- 课程服务器地址变更过：当前主机名 `bupt.ibyteai.com`、IP `10.122.239.20`，SSH 端口 `20002`；
+- 主机名 DNS/SSH banner 偶尔不稳定；SSH 超时改用 IP 备用，Web 入口两个都保留；
+- 课程服务器上的 Git 检出最近已同步；接手后先执行 `git pull`，以 `git log -1` 为准；
+- `build:server` 会清空 `backend/static`，重新构建后需要重新上传 `StockInsight_Report.pdf`；
+- 运行 `adapter.py` 会改写 `backend/data/sample_raw_600519.json/jsonp`，这是预期的抓取快照更新；
+- 行情仍是 Mock；CP1 的新闻是真实公开数据，但尚未清洗/去重/入库；
+- 若 GitHub HTTPS 被网络阻断，可临时使用已验证 edge IP（不保证长期有效）：
+  `git -c http.curloptResolve=github.com:443:140.82.112.3 push origin main`；
+- 免费 Render 实例会冷启动；Render 不是当前课程服务器主部署；
+- Vercel 公网页未作为课堂验收主链接，当前网络未复核。
 
-## 8. 验收状态
+## 9. 验收状态
 
 - 后端测试：`17 passed`
 - 前端测试：`6 passed`
@@ -200,7 +231,44 @@ CP1 只保留原始文本，**没有** HTML 清洗、免责声明剔除、SQLite
 
 交接时请优先确认：
 
-1. `.239.20:21773` 是否可访问；
+1. `http://bupt.ibyteai.com:21773/` 是否可访问（备用 `http://10.122.239.20:21773/`）；
 2. 服务器上 `~/start_stockinsight.sh` 是否存在；
 3. `python adapter.py 600519` 是否仍返回至少 10 条；
 4. 最新报告 PDF 是否已上传到 `backend/static/StockInsight_Report.pdf`。
+
+## 10. 接手后的最小验证命令
+
+```powershell
+# 1. 页面
+curl.exe -sS -o NUL -w "%{http_code}`n" http://bupt.ibyteai.com:21773/
+
+# 2. v1 API
+curl.exe -sS http://bupt.ibyteai.com:21773/api/v1/health
+curl.exe -sS --get --data-urlencode "q=茅台" http://bupt.ibyteai.com:21773/api/v1/stocks/search
+
+# 3. CP1（本地）
+cd D:\AAA\StockInsight\backend
+.\.venv\Scripts\python.exe adapter.py 600519
+```
+
+```bash
+# 4. CP1（课程服务器）
+ssh -p 20002 s2026111773@bupt.ibyteai.com
+cd ~/StockInsight/backend
+source .venv/bin/activate
+python adapter.py 600519
+```
+
+如果 SSH 主机名 banner 超时：
+
+```bash
+ssh -p 20002 s2026111773@10.122.239.20
+```
+
+## 11. 交接原则
+
+1. 不要提交 `.env`、密码、SSH 私钥或课程基座 API Key；
+2. 不要用课程基座 API 做与课程无关的请求；
+3. 不要直接删除 `backend/static` 或正在运行的 `21773` 进程；
+4. 先保留已上线的旧 `/api/stock/{code}`，再新增接口；
+5. 每完成一个 CP，先提交 GitHub，再同步课程服务器并做公网/校园网验收。
