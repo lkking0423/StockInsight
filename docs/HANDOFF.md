@@ -1,9 +1,10 @@
 # StockInsight 交接说明
 
-更新时间：2026-12-06  
+更新时间：2026-12-08
+
 项目目录：`D:\AAA\StockInsight`  
 仓库：<https://github.com/lkking0423/StockInsight>  
-交接基线：以 GitHub `main` 最新提交为准（本文件维护于 2026-12-06）
+交接基线：以 GitHub `main` 最新提交为准
 
 > **接手先读**：本文件 → [README](../README.md) → [CP1.md](CP1.md) → [CLASS_SERVER.md](CLASS_SERVER.md)。
 >
@@ -38,7 +39,7 @@ http://10.122.239.20:21773/
 > 2026-12-06 实测：IP `10.122.239.20` 稳定返回 200；主机名曾返回 200，但当前网络解析会漂移到 `198.18.0.32` 并超时。**优先尝试主机名，失败立刻切 IP**。SSH 主机名偶尔会卡在 banner，同样改用 IP，端口仍是 `20002`。
 
 - API 文档：`http://bupt.ibyteai.com:21773/docs`（备用 `http://10.122.239.20:21773/docs`）
-- 场外资讯：[课程服务器](http://bupt.ibyteai.com:21773/#intel)（[校园网 IP 备用](http://10.122.239.20:21773/#intel)）
+- 场外资讯：[校园网 IP（验收入口）](http://10.122.239.20:21773/?q=002594#intel) · [课程服务器域名](http://bupt.ibyteai.com:21773/?q=002594#intel)
 - 报告 PDF：`http://bupt.ibyteai.com:21773/StockInsight_Report.pdf`（备用 `http://10.122.239.20:21773/StockInsight_Report.pdf`）
 - 备用公网 Vercel：<https://stock-insight-orcin.vercel.app/>（当前网络未复核，课堂验收以课程服务器为准）
 - Render API：<https://stockinsight-api.onrender.com/docs>
@@ -189,12 +190,12 @@ CP1 命令行保留抓取证据。Web 端通过 CP2 / CP3 处理并展示实时�
 
 ## 7. CP2 / CP3 验收
 
-1. 打开「场外资讯」，输入股票代码或关键词。后端会请求东方财富、清洗并写入 SQLite，前端按发布时间展示。
+1. 打开比亚迪示例链接，页面自动展示原始／清洗对照。手动输入股票代码或关键词也会触发采集，支持按关键词相关性或发布时间排序。
 2. 点击「查看原始文本」并核对原始与清洗片段。每条记录保留媒体名、发布时间及原文链接。
-3. 对同一组数据重复搜索，检查响应中的 `inserted_count` 为 0。数据库默认位于 `backend/data/intel.sqlite3`，可由 `STOCKINSIGHT_INTEL_DB` 指定路径。
+3. 对同一组数据重复搜索，检查界面的「新增入库」与响应的 `inserted_count` 均为 0。页面单列本批抓取、无效、重复和入库数。数据库默认位于 `backend/data/intel.sqlite3`，可由 `STOCKINSIGHT_INTEL_DB` 指定路径。
 4. 源站不可用时，接口优先返回当前关键词的已入库结果并标记；首次查询无可用缓存时返回 502 和重试提示。
 
-本地生产构建实测查询 `600519` 抓取 15 条、入库 14 条，重复查询与改用“贵州茅台”均新增 0 条。[前端截图](intel-comparison-600519.png) · [单页报告](StockInsight_Report.pdf)
+2026-12-08 本地生产构建实测比亚迪抓取 15 条、入库 15 条，重复查询与改用「比亚迪」均新增 0 条。「量子通信」抓取 15 条，批内去重 3 条。[前端截图](intel-comparison-002594.png) · [单页报告](StockInsight_Report.pdf)
 
 ## 8. 已知问题与风险
 

@@ -126,7 +126,7 @@ Uvicorn running on http://0.0.0.0:21773
 ```bash
 curl http://127.0.0.1:21773/api/health
 curl -fsS -o /dev/null http://127.0.0.1:21773/
-curl -fsS 'http://127.0.0.1:21773/api/v1/intel?q=600519'
+curl -fsS 'http://127.0.0.1:21773/api/v1/intel?q=002594'
 curl -fsS -o /dev/null http://127.0.0.1:21773/StockInsight_Report.pdf
 ```
 
@@ -142,7 +142,7 @@ http://bupt.ibyteai.com:21773/
 - 输入 `300750` 显示宁德时代；
 - 输入 `999999` 显示友好 404；
 - 浏览器 Network 中请求为 `http://bupt.ibyteai.com:21773/api/stock/...`，状态 200。
-- 打开[场外资讯](http://bupt.ibyteai.com:21773/#intel)，搜索 `600519` 并展开一条新闻的「查看原始文本」。若主机名超时，用 [校园网 IP](http://10.122.239.20:21773/#intel)。
+- 打开 [场外资讯验收页](http://10.122.239.20:21773/?q=002594#intel)，确认比亚迪的原始／清洗对照自动展开，并复查重复搜索的新增入库数。[学校域名](http://bupt.ibyteai.com:21773/?q=002594#intel)
 
 ### CP1 真实新闻抓取
 

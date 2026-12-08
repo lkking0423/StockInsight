@@ -41,7 +41,10 @@ class IntelSearch(BaseModel):
     status: Literal["live", "cached"]
     count: int
     fetched_count: int | None
+    discarded_count: int | None
+    duplicate_count: int | None
     inserted_count: int
+    searched_at: str | None
     items: list[IntelArticle]
 
 
@@ -71,13 +74,18 @@ def search_intel(
             ) from exc
         status = "cached"
         fetched_count = None
+        discarded_count = None
+        duplicate_count = None
         inserted_count = 0
+        searched_at = None
     else:
-        fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        searched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         cleaned = [item for raw in raw_items if (item := clean_item(raw)) is not None]
-        items, inserted_count = store.save_results(cache_key, cleaned, fetched_at)
+        items, inserted_count = store.save_results(cache_key, cleaned, searched_at)
         status = "live"
         fetched_count = len(raw_items)
+        discarded_count = fetched_count - len(cleaned)
+        duplicate_count = len(cleaned) - len(items)
 
     return {
         "query": query,
@@ -85,6 +93,9 @@ def search_intel(
         "status": status,
         "count": len(items),
         "fetched_count": fetched_count,
+        "discarded_count": discarded_count,
+        "duplicate_count": duplicate_count,
         "inserted_count": inserted_count,
+        "searched_at": searched_at,
         "items": items,
     }

@@ -1,8 +1,8 @@
 \documentclass[a4paper,UTF8,10pt]{ctexart}
-\usepackage[top=14mm,bottom=14mm,left=19mm,right=19mm]{geometry}
+\usepackage[top=13mm,bottom=13mm,left=19mm,right=19mm]{geometry}
 \usepackage{booktabs,graphicx,hyperref,titlesec,xcolor}
 \definecolor{reportink}{HTML}{15282D}
-\hypersetup{colorlinks=true,urlcolor=reportink}
+\hypersetup{colorlinks=true,urlcolor=blue!48!black}
 \pagestyle{empty}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0pt}
@@ -13,48 +13,49 @@
 \begin{document}
 \begin{center}
   {\Large\bfseries\color{reportink} StockInsight 的 A 股场外资讯采集与展示}\\[1.6mm]
-  {\small 林康锴 \quad 2026111773 \quad 2026年12月6日}\\[0.8mm]
-  {\small \href{https://github.com/lkking0423/StockInsight}{项目仓库}
-   \quad\textbar\quad \href{http://bupt.ibyteai.com:21773/\#intel}{学校服务器}
+  {\small 林康锴 \quad 2026111773 \quad 2026年12月8日}\\[0.8mm]
+  {\small \href{http://10.122.239.20:21773/?q=002594\#intel}{课程验收（校园网／VPN）}
+   \quad\textbar\quad \href{http://bupt.ibyteai.com:21773/?q=002594\#intel}{学校域名}
+   \quad\textbar\quad \href{https://github.com/lkking0423/StockInsight}{项目仓库}
    \quad\textbar\quad \href{https://so.eastmoney.com/}{东方财富新闻搜索}}
 \end{center}
 \vspace{-1mm}
 \noindent\rule{\linewidth}{0.55pt}
 
 {\small
-\noindent\textbf{摘要}\quad 在 StockInsight 模拟行情系统中接入东方财富公开新闻搜索，建立按股票代码或关键词触发的采集、清洗、持久化和展示流程。贵州茅台首次抓取15条片段，SQLite 新增14条记录，重复查询新增0条。页面支持逐条查看原始片段与清洗结果。\par
+\noindent\textbf{摘要}\quad StockInsight 接入东方财富公开新闻搜索，按 A 股代码或关键词采集、清洗并存储新闻片段。比亚迪首次采集15条并全部入库，重复查询新增0条。页面展示采集统计、关键词排序和原始／清洗片段对照。\par
 \noindent\textbf{关键词}\quad A股、财经新闻、文本清洗、去重、SQLite
 }
 
 \section{引言}
-财经新闻补充了价格序列无法表达的公司事件与行业背景。搜索结果携带高亮标签、冗余空白或编辑尾注，重复采集也会膨胀数据量。本文在现有 React 与 FastAPI 系统中保留可追溯的原始片段，并生成适合检索列表展示的纯文本。
+财经新闻补充了价格序列之外的公司事件与行业背景。本文在 React 与 FastAPI 模拟行情系统中增加场外资讯模块，处理搜索片段中的标签、编辑尾注与重复记录，并保留原文链接。
 
 \section{方法}
-用户提交股票代码或关键词后，FastAPI 请求东方财富最多15条公开新闻片段。已知代码映射到股票中文名，自由关键词直接检索。系统解析 HTML、移除高亮标签及匹配到的免责声明等尾注，并折叠空白。缺失标题、片段或有效链接的记录跳过，发布时间可留空。SQLite 在同一事务保存原始与清洗记录，以原文链接和清洗文本的 SHA-256 哈希去重，并保留查询与记录的关联。React 按发布时间展示媒体、标题、清洗片段和原文链接。源站故障时，页面标记已入库结果。
+已知股票代码映射到中文名，自由关键词直接查询东方财富。系统取至多15条片段，移除高亮标签及匹配到的尾注并折叠空白，跳过无标题、正文或有效链接的记录。SQLite 在同一事务保存原始与清洗文本，按原文链接和清洗片段的 SHA-256 去重。前端按标题命中2分、仅片段命中1分排序，同分按发布时间排，并提供纯时间排序。
 
 \section{实验}
-在 Windows 上运行本地单端口生产构建，12月6日约14:51（北京时间）分别查询股票代码、股票名称与自由关键词，统计抓取量、返回量和新增量（表1）。贵州茅台的14条保留记录均可见清洗差异。后端20项和前端6项自动测试通过。Edge 桌面及移动视口均可展开对照，页面无横向溢出。
+12月8日14:07（北京时间），在本地生产构建和空白 SQLite 上以 Edge 查询代码、股票名称及自由关键词（表1），并在390\,px移动视口核查对照。切换排序可验证标题直接命中的新闻优先展示（图1）。后端20项、前端6项测试通过。模拟源站超时，有历史记录时标记回退，无记录时返回502。
 \begin{center}
 \small
 \textbf{表 1}\quad 真实新闻查询与去重实验\\[0.7mm]
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-输入 & 抓取片段 & 返回记录 & SQLite 新增 \\
+输入 & 抓取 & 无效跳过 & 批内重复 & 展示 & 新增入库 \\
 \midrule
-600519（首次） & 15 & 14 & 14 \\
-600519（重复） & 15 & 14 & 0 \\
-贵州茅台 & 15 & 14 & 0 \\
-量子通信 & 15 & 14 & 14 \\
+002594（首次） & 15 & 0 & 0 & 15 & 15 \\
+002594（重复） & 15 & 0 & 0 & 15 & 0 \\
+比亚迪 & 15 & 0 & 0 & 15 & 0 \\
+量子通信 & 15 & 0 & 3 & 12 & 12 \\
 \bottomrule
 \end{tabular}
 \end{center}
 \vspace{-1mm}
 \begin{center}
-\includegraphics[width=0.94\linewidth,trim=55bp 85bp 55bp 101bp,clip]{intel-comparison-600519.png}\\[0.6mm]
-{\small\textbf{图 1}\quad 600519 的原始与清洗片段对照，左栏保留源站高亮标签}
+\includegraphics[width=0.94\linewidth,trim=55bp 49bp 55bp 117bp,clip]{intel-comparison-002594.png}\\[0.6mm]
+{\small\textbf{图 1}\quad 比亚迪首次采集统计与原始／清洗片段对照}
 \end{center}
 \vspace{-1mm}
 
 \section{结论}
-系统完成了真实财经新闻从查询到持久化、再到前端对照的闭环。采集覆盖单一公开来源的搜索片段，查询可用性和检索范围受源站限制。
+实测验证了代码与关键词检索、片段清洗及幂等入库。当前覆盖一个公开来源的搜索片段，检索范围与更新时效受源站影响。
 \end{document}

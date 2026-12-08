@@ -80,6 +80,55 @@
   overflow-wrap: anywhere;
 }
 
+.intel-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.intel-sort select {
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+}
+
+.intel-run {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.65fr);
+  margin: 0 0 13px;
+  padding: 11px 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+}
+
+.intel-run > div {
+  min-width: 0;
+  padding-inline: 15px;
+}
+
+.intel-run > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.intel-run dt {
+  color: #a9b8c2;
+  font-size: 12px;
+}
+
+.intel-run dd {
+  margin: 4px 0 0;
+  font: 600 16px var(--mono);
+  color: var(--mint);
+}
+
+.intel-run .intel-run-time dd {
+  color: var(--text);
+  font: 12px/1.6 var(--sans);
+  overflow-wrap: anywhere;
+}
+
 .intel-notice {
   padding: 18px 20px;
   margin: 18px 0 0;
@@ -216,6 +265,31 @@
   .intel-header {
     gap: 17px;
     padding-bottom: 18px;
+  }
+
+  .intel-run {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 10px 0;
+  }
+
+  .intel-run > div {
+    padding-inline: 8px;
+  }
+
+  .intel-run > .intel-run-time {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    grid-column: 1 / -1;
+    padding-top: 7px;
+    margin-top: 7px;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .intel-run .intel-run-time dd {
+    margin: 0;
   }
 
   .intel-article {

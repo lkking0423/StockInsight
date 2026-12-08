@@ -66,6 +66,8 @@ def test_search_cleans_and_deduplicates_across_queries(monkeypatch, database) ->
     assert data["search_keyword"] == "贵州茅台"
     assert data["status"] == "live"
     assert (data["fetched_count"], data["count"], data["inserted_count"]) == (6, 2, 2)
+    assert (data["discarded_count"], data["duplicate_count"]) == (2, 2)
+    assert data["searched_at"].endswith("+00:00")
     first_item, second_item = data["items"]
     assert first_item["raw_title"] == original.title
     assert first_item["raw_content"] == original.raw_content
@@ -75,6 +77,7 @@ def test_search_cleans_and_deduplicates_across_queries(monkeypatch, database) ->
     assert second_item["clean_content"] == "公司的其他消息。"
     assert second_item["published_at"] is None
     assert repeated.json()["inserted_count"] == keyword.json()["inserted_count"] == 0
+    assert repeated.json()["duplicate_count"] == 2
     assert repeated.json()["items"] == data["items"]
     assert keyword.json()["items"] == [first_item]
     with closing(sqlite3.connect(database)) as connection:
@@ -97,6 +100,9 @@ def test_upstream_failure_uses_only_matching_stored_records(monkeypatch, databas
     assert cached.status_code == 200
     assert cached.json()["status"] == "cached"
     assert cached.json()["fetched_count"] is None
+    assert cached.json()["searched_at"] is None
+    assert cached.json()["discarded_count"] is None
+    assert cached.json()["duplicate_count"] is None
     assert cached.json()["items"] == initial["items"]
     assert cold.status_code == 502
 
@@ -108,5 +114,6 @@ def test_empty_source_and_blank_query_have_distinct_responses(monkeypatch, datab
         blank = client.get("/api/v1/intel", params={"q": "  "})
     assert empty.status_code == 200
     assert empty.json()["status"] == "live"
+    assert empty.json()["duplicate_count"] == 0
     assert empty.json()["items"] == []
     assert blank.status_code == 422

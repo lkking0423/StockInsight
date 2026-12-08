@@ -25,6 +25,7 @@ const FALLBACK_SUGGESTIONS = QUICK_CODES.map((item) => item.code)
 
 export default function App() {
   const [isIntel, setIsIntel] = useState(() => window.location.hash === '#intel')
+  const linkedIntelQuery = new URLSearchParams(window.location.search).get('q')?.trim().slice(0, 64)
   const [query, setQuery] = useState(DEFAULT_CODE)
   const [stock, setStock] = useState(null)
   const [status, setStatus] = useState('loading')
@@ -139,7 +140,10 @@ export default function App() {
 
       {isIntel ? (
         <main>
-          <IntelFeed initialQuery={stock?.code ?? normalizeCode(query) ?? DEFAULT_CODE} />
+          <IntelFeed
+            initialQuery={linkedIntelQuery || stock?.code || normalizeCode(query) || DEFAULT_CODE}
+            openInitialComparison={Boolean(linkedIntelQuery)}
+          />
         </main>
       ) : (
       <main className="quote-page">

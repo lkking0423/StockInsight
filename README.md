@@ -5,17 +5,20 @@
 
 StockInsight 是 A 股课程项目，支持模拟行情查询和真实财经新闻检索。React + Vite 负责展示，FastAPI 负责查询、清洗与存储。
 
-- **课程服务器（校园网/VPN，课堂验收）**：<http://bupt.ibyteai.com:21773/>（IP 备用：<http://10.122.239.20:21773/>）
-- **场外资讯验收**：[学校服务器](http://bupt.ibyteai.com:21773/#intel) · [校园网 IP 备用](http://10.122.239.20:21773/#intel)
-- **课程服务器报告**：<http://bupt.ibyteai.com:21773/StockInsight_Report.pdf>
+- **场外资讯验收**：[校园网 IP（实测可用）](http://10.122.239.20:21773/?q=002594#intel) · [学校域名](http://bupt.ibyteai.com:21773/?q=002594#intel)
+- **提交材料**：[单页报告](docs/StockInsight_Report.pdf) · [比亚迪清洗对照截图](docs/intel-comparison-002594.png)
 - **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
 - **代码仓库**：<https://github.com/lkking0423/StockInsight>
 - **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
 - **交接文档**：[docs/HANDOFF.md](docs/HANDOFF.md)
 
-> 课程服务器版本使用单端口 21773：FastAPI 同时托管前端静态页面和 `/api`，部署步骤见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)。`bupt.ibyteai.com` 的 DNS 在部分网络会漂移；若超时，改用 IP `10.122.239.20:21773`。Vercel 域名在部分校园网络也可能受 DNS 解析影响。免费 Render 实例空闲后会休眠，首次打开可能需要约 50 秒唤醒。
+2026 年 12 月 8 日复测，学校域名在当前网络超时，校园网 IP 可用。请连接校园网或 VPN。FastAPI 在 `21773` 同时托管页面、API 和报告。[课程服务器部署](docs/CLASS_SERVER.md)
 
-![StockInsight 界面](docs/screenshot.png)
+## 课堂验收
+
+1. 打开[比亚迪示例](http://10.122.239.20:21773/?q=002594#intel)。页面自动查询 `002594`，并展开一条有清洗变化的新闻。可核对源站标签、清洗后文本、发布时间和原文链接。
+2. 点击「搜索资讯」，查看本次抓取、无效跳过、批内重复及新增入库。源站结果相同时，重复查询应显示「新增入库 0」。
+3. 输入「量子通信」验证自由关键词检索，再切换「关键词相关性」和「最新发布」。搜索结果随源站更新。可直接检查 [JSON 接口](http://10.122.239.20:21773/api/v1/intel?q=002594)。
 
 ## 1. 项目概览
 
@@ -40,7 +43,7 @@ StockInsight 是 A 股课程项目，支持模拟行情查询和真实财经新�
 | 本节课 CP1 | 东方财富真实新闻抓取，命令行输出 15 条含标题/时间/URL/原始正文 | ✅ 已完成 |
 | 本节课 CP2 / CP3 | HTML 清洗、SQLite 去重入库、前端场外资讯 | ✅ 本地端到端验证通过 |
 
-CP1 的说明与终端证据见 [docs/CP1.md](docs/CP1.md)。本次提交证据为 [600519 原始／清洗对照截图](docs/intel-comparison-600519.png)和[一页纸报告](docs/StockInsight_Report.pdf)。项目状态与服务器入口见 [docs/HANDOFF.md](docs/HANDOFF.md)。
+CP1 的说明与终端证据见 [docs/CP1.md](docs/CP1.md)。项目状态与服务器入口见 [docs/HANDOFF.md](docs/HANDOFF.md)。
 
 ## 2. 目录结构
 
@@ -234,6 +237,8 @@ Invoke-RestMethod http://127.0.0.1:8000/api/stock/600519 |
 本地启动两端后，在页面顶部切换到「场外资讯」。输入 `600519`、`贵州茅台` 或 `量子通信`，点击「搜索资讯」，再在任意一条结果点击「查看原始文本」。也可直接请求 `GET /api/v1/intel?q=600519`。
 
 接口最多抓取 15 条片段，并在同一事务保存原始和清洗文本，通过原文链接和清洗文本 SHA-256 哈希去重。数据库默认位于 `backend/data/intel.sqlite3`，可用 `STOCKINSIGHT_INTEL_DB` 指向可写的持久化目录。源站超时或返回异常时，接口可返回该查询的已入库记录，页面会标记；无记录则提示重试。
+
+实时响应中的 `fetched_count = discarded_count + duplicate_count + count`。其中 `duplicate_count` 统计同一批内合并的记录，`inserted_count` 统计首次写入数据库的记录。前端按关键词相关性排序时，标题命中计 2 分、仅片段命中计 1 分，同分按发布时间排。
 
 ## 6. 测试
 
