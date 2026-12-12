@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_v1_health() -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json()["data_mode"] == "mock"
+    assert response.json()["data_mode"] == "mixed"
 
 
 def test_v1_search_by_code_and_name() -> None:

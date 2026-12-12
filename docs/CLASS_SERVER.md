@@ -76,7 +76,7 @@ backend/static/
 前端请求会变成相对路径：
 
 ```text
-/api/stock/600519
+/api/v1/market/600519
 ```
 
 ## 4. 安装后端依赖
@@ -125,6 +125,8 @@ Uvicorn running on http://0.0.0.0:21773
 
 ```bash
 curl http://127.0.0.1:21773/api/health
+curl -fsS 'http://127.0.0.1:21773/api/v1/market/002594?period=day&limit=1'
+curl -fsS 'http://127.0.0.1:21773/api/v1/market/002594?period=minute&limit=1'
 curl -fsS -o /dev/null http://127.0.0.1:21773/
 curl -fsS 'http://127.0.0.1:21773/api/v1/intel?q=002594'
 curl -fsS -o /dev/null http://127.0.0.1:21773/StockInsight_Report.pdf
@@ -138,10 +140,10 @@ http://bupt.ibyteai.com:21773/
 
 依次测试：
 
-- 默认 `600519` 显示贵州茅台；
+- 默认 `002594` 显示比亚迪日 K、成交量、MA 和 MACD，切至分时查看分钟量价。
 - 输入 `300750` 显示宁德时代；
-- 输入 `999999` 显示友好 404；
-- 浏览器 Network 中请求为 `http://bupt.ibyteai.com:21773/api/stock/...`，状态 200。
+- 输入 `999999` 显示代码格式提示（422）。
+- 浏览器 Network 中请求为 `http://bupt.ibyteai.com:21773/api/v1/market/...`，状态 200。
 - 打开 [场外资讯验收页](http://10.122.239.20:21773/?q=002594#intel)，确认比亚迪的原始／清洗对照自动展开，并复查重复搜索的新增入库数。[学校域名](http://bupt.ibyteai.com:21773/?q=002594#intel)
 
 ### CP1 真实新闻抓取

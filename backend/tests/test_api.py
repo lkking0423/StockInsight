@@ -11,7 +11,7 @@ def test_health_contract() -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["service"] == "stockinsight-api"
-    assert body["data_mode"] == "mock"
+    assert body["data_mode"] == "mixed"
 
 
 def test_known_stock_returns_complete_mock_payload() -> None:

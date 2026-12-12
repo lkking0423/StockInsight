@@ -3,47 +3,30 @@
 [![Course Server](https://img.shields.io/badge/Course_Server-21773-42f0b2?style=flat-square)](http://bupt.ibyteai.com:21773/)
 [![CI](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml/badge.svg)](https://github.com/lkking0423/StockInsight/actions/workflows/ci.yml)
 
-StockInsight 是 A 股课程项目，支持模拟行情查询和真实财经新闻检索。React + Vite 负责展示，FastAPI 负责查询、清洗与存储。
+StockInsight 是基于 React、FastAPI 和 SQLite 的沪深行情与新闻看板。
 
-- **场外资讯验收**：[校园网 IP（实测可用）](http://10.122.239.20:21773/?q=002594#intel) · [学校域名](http://bupt.ibyteai.com:21773/?q=002594#intel)
-- **提交材料**：[单页报告](docs/StockInsight_Report.pdf) · [比亚迪清洗对照截图](docs/intel-comparison-002594.png)
-- **备用公网演示**：<https://stock-insight-orcin.vercel.app/>
-- **代码仓库**：<https://github.com/lkking0423/StockInsight>
-- **后端 API 文档**：<https://stockinsight-api.onrender.com/docs>
-- **交接文档**：[docs/HANDOFF.md](docs/HANDOFF.md)
+**第三次作业**　[学校服务器 · 校园网或 VPN](http://10.122.239.20:21773/)　[学校域名](http://bupt.ibyteai.com:21773/)　[接口文档](http://10.122.239.20:21773/docs)　[代码](https://github.com/lkking0423/StockInsight)
 
-2026 年 12 月 8 日复测，学校域名在当前网络超时，校园网 IP 可用。请连接校园网或 VPN。FastAPI 在 `21773` 同时托管页面、API 和报告。[课程服务器部署](docs/CLASS_SERVER.md)
+![比亚迪日 K、均线、成交量与 MACD](docs/market-dashboard.png)
 
-## 课堂验收
+### 课堂验收
 
-1. 打开[比亚迪示例](http://10.122.239.20:21773/?q=002594#intel)。页面自动查询 `002594`，并展开一条有清洗变化的新闻。可核对源站标签、清洗后文本、发布时间和原文链接。
-2. 点击「搜索资讯」，查看本次抓取、无效跳过、批内重复及新增入库。源站结果相同时，重复查询应显示「新增入库 0」。
-3. 输入「量子通信」验证自由关键词检索，再切换「关键词相关性」和「最新发布」。搜索结果随源站更新。可直接检查 [JSON 接口](http://10.122.239.20:21773/api/v1/intel?q=002594)。
+1. 首页默认显示比亚迪（002594）。移动十字光标核对同一天的开高低收、MA5/10/20、成交量及 MACD。滚轮缩放，拖动回看。切换 1 月、3 月、6 月、1 年（约 22、66、132、250 个交易日）。
+2. 点击「分时」核对最近交易日的分钟成交量。切回日 K，将副图从 MACD 换到 RSI。点击「放量」切换金色标记，点击右上角展开全屏，按 Esc 退出。
+3. 输入 `600519.SH` 或选择常用股名称。点击星标保存到本机自选。右栏对比同一收盘区间内个股和沪深 300 的价格变化。点击「查看个股资讯」切到第二次作业的新闻对照。
+4. [日线 JSON](http://10.122.239.20:21773/api/v1/market/002594?period=day&limit=2) · [分时 JSON](http://10.122.239.20:21773/api/v1/market/002594?period=minute) · [分时截图](docs/market-minute.png) · [手机截图](docs/market-mobile.png)
 
-## 1. 项目概览
+**第二次作业**　[场外资讯](http://10.122.239.20:21773/?q=002594#intel) · [一页报告](docs/StockInsight_Report.pdf) · [原始与清洗文本](docs/intel-comparison-002594.png) · [CP1](docs/CP1.md)
 
-用户输入 6 位 A 股代码（也支持 `600519.SH`、`sh600519`），前端调用 `GET /api/stock/{code}`，后端从 mock 数据集中读取标的，返回最新价、涨跌幅、成交量、OHLC 和 90 个交易日的模拟收盘价，前端使用 Recharts 绘制面积折线图。
+[部署说明](docs/CLASS_SERVER.md) · [交接记录](docs/HANDOFF.md)。学校域名在部分网络上超时，备用 IP 为 `10.122.239.20`，Web 端口为 `21773`。
 
-- **前端**：React 19、Vite 6、Recharts、Lucide Icons
-- **后端**：Python 3.12/3.14、FastAPI、Pydantic、Uvicorn
-- **数据**：行情为 10 只 A 股的确定性 Mock JSON。场外资讯来自东方财富公开新闻搜索，存入 SQLite。
-- **测试**：pytest + Vitest
-- **部署**：Vercel（前端）+ Render（后端），配置见 [render.yaml](render.yaml) 与 [frontend/vercel.json](frontend/vercel.json)；课程服务器单端口部署见 [docs/CLASS_SERVER.md](docs/CLASS_SERVER.md)
+## 1. 数据与方法
 
-> **数据声明**：价格、涨跌幅、成交量与历史走势均为模拟行情。新闻保留来源媒体和原文链接，页面展示东财搜索返回的片段。
-
-> 资讯采集仅使用东方财富公开新闻搜索，课程基座 API 用量为 0。
-
-## 当前进度（两次作业）
-
-| 阶段 | 内容 | 状态 |
-| --- | --- | --- |
-| 上节课 | Mock 行情查询、前后端分离、课程服务器单端口部署、1 页报告 | ✅ 已完成 |
-| 上节课指导对齐 | 新增 `/api/v1` 契约、股票搜索、`MarketDataAdapter` 适配器层 | ✅ 已完成 |
-| 本节课 CP1 | 东方财富真实新闻抓取，命令行输出 15 条含标题/时间/URL/原始正文 | ✅ 已完成 |
-| 本节课 CP2 / CP3 | HTML 清洗、SQLite 去重入库、前端场外资讯 | ✅ 本地端到端验证通过 |
-
-CP1 的说明与终端证据见 [docs/CP1.md](docs/CP1.md)。项目状态与服务器入口见 [docs/HANDOFF.md](docs/HANDOFF.md)。
+- [腾讯财经适配器](backend/app/market/tencent.py)读取沪深 A 股日线 OHLCV 和最近交易日分钟价。分时对累计成交手数求一阶差分，保留 09:30–11:30 与 13:00–15:00，过滤盘后数据。时间以北京为准。行情和新闻均不消耗课程基座 API 配额。
+- [行情接口](backend/app/market/routes.py)按代码和周期在 SQLite 保存最新快照，每次请求复用 60 秒内的记录。可点击刷新按钮重新查询。响应包含采集时间、数据源和状态。上游失败时标出历史缓存，首次查询无缓存则返回 502。前端拒绝模拟行情。
+- [特征计算](backend/app/market/features.py)从最多 600 根日线递推，计算完再截取请求区间。MA 使用含当日的简单均值。DIF 为 EMA12 减 EMA26，DEA 为 DIF 的 EMA9，MACD 柱为两者之差的两倍。EMA 以首个观测值初始化。RSI14 用 Wilder 平滑，波动率为最近 20 个日收益的总体标准差。样本不足时窗口指标为 null。
+- 当日量除以前 20 个交易日的均量，收盘后达到 2 倍时标记。同期比较只保留双方均已收盘的共同日期，各自以首日收盘价归一化。未收盘日线标记 `complete=false`，图中相应指标为暂定值。
+- 2026-12-12 抽查比亚迪 12 月 11 日数据，242 个分时点成交量合计 332,167 手，末价 73.36 元，两项均与当日日线一致。示例为历史截面，行情随源站更新。
 
 ## 2. 目录结构
 
@@ -53,7 +36,8 @@ StockInsight/
 │   ├── app/
 │   │   ├── main.py          # FastAPI 应用、CORS、旧版 + v1 路由
 │   │   ├── mock_data.py     # 10 只股票 + 确定性历史价格
-│   │   ├── market_adapter.py# 行情适配器（当前 Mock，可换真实源）
+│   │   ├── market_adapter.py# 旧版模拟适配器
+│   │   ├── market/          # 真实行情、特征计算与快照
 │   │   ├── models.py        # Pydantic 响应契约
 │   │   └── intel/
 │   │       ├── eastmoney.py  # 东方财富公开新闻适配器
@@ -71,7 +55,7 @@ StockInsight/
 │   │   ├── App.jsx          # 查询状态机与页面骨架
 │   │   ├── lib/api.js       # fetch 封装、超时/错误处理
 │   │   ├── lib/format.js    # 代码校验与数字格式化
-│   │   └── components/      # 行情卡片、Recharts 图表、状态组件
+│   │   └── components/      # Lightweight Charts、行情与新闻
 │   ├── package.json
 │   ├── vercel.json
 │   └── .env.example
@@ -109,8 +93,8 @@ uvicorn app.main:app --reload --port 8000
 验证后端：
 
 - 健康检查：<http://127.0.0.1:8000/api/health>
-- 贵州茅台：<http://127.0.0.1:8000/api/stock/600519>
-- 不存在的代码：<http://127.0.0.1:8000/api/stock/999999>（HTTP 404）
+- 贵州茅台：<http://127.0.0.1:8000/api/v1/market/600519>
+- 不存在的代码：<http://127.0.0.1:8000/api/v1/market/999999>（HTTP 422）
 - 自动生成的接口文档：<http://127.0.0.1:8000/docs>
 
 ### 3.2 启动前端
@@ -124,7 +108,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-打开 <http://127.0.0.1:5173>。页面默认加载 `600519`，输入 `300750` 等代码后点击「查询行情」。
+打开 <http://127.0.0.1:5173>。页面默认加载 `002594`，输入 `300750` 后按回车。
 
 > 若终端提示 `npm.ps1 无法加载`，请把命令中的 `npm` 改成 `npm.cmd`，这是 Windows 执行策略问题，不是项目错误。
 
@@ -150,89 +134,31 @@ backend/data/sample_raw_600519.jsonp
 后端启动后：
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/stock/600519 |
-  Select-Object code, name, price, change_percent, volume
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/market/600519 |
+  Select-Object code, name, data_source, fetched_at, is_mock
 ```
-
-应输出 `600519 / 贵州茅台 / 1588 / 1.63 / 2845600`。前端打开浏览器开发者工具 → Network，点击查询后应看到 `stock/600519` 返回 `200`，响应头包含 `access-control-allow-origin: http://127.0.0.1:5173`。
 
 ## 4. API 设计
 
 | 方法 | 路径 | 说明 | 状态码 |
 | --- | --- | --- | --- |
-| GET | `/api/health` | 健康检查（兼容旧版） | 200 |
-| GET | `/api/stock/{code}` | 查询单只股票（兼容旧版） | 200 / 404 |
-| GET | `/api/stocks` | 返回演示股票池 | 200 |
-| GET | `/api/v1/health` | v1 健康检查 | 200 |
-| GET | `/api/v1/stocks/search?q=茅台` | 按代码/中文名搜索 | 200 |
-| GET | `/api/v1/stocks/{code}/quote` | v1 单股报价 | 200 / 404 |
-| GET | `/api/v1/stocks/{code}/history?range=1M` | v1 历史收盘序列 | 200 / 404 |
-| GET | `/api/v1/intel?q=600519` | 抓取新闻、清洗去重入库和返回资讯 | 200 / 422 / 502 |
+| GET | `/api/v1/market/{code}?period=day&limit=300` | 真实日线和指标，limit 为 1 至 600 | 200 / 422 / 502 |
+| GET | `/api/v1/market/{code}?period=minute` | 最近交易日分钟价格与增量成交量 | 200 / 422 / 502 |
+| GET | `/api/v1/intel?q=600519` | 真实新闻、清洗与去重 | 200 / 422 / 502 |
+| GET | `/api/health`、`/api/v1/health` | 服务状态，mixed 表示同时保留旧模拟接口 | 200 |
 | GET | `/docs` | Swagger UI | 200 |
 
-> `/api/v1` 是上节课指导书建议的契约；旧的 `/api/stock/{code}` 保留给已经上线的前端，避免破坏课程服务器部署。
+第一次作业的 `/api/stock/{code}`、`/api/stocks` 和 `/api/v1/stocks/...` 仅用于模拟数据兼容测试。
 
-成功响应（节选）：
+## 5. 前端与场外新闻
 
-```json
-{
-  "code": "600519",
-  "name": "贵州茅台",
-  "exchange": "SH",
-  "price": 1588.0,
-  "change_percent": 1.63,
-  "volume": 2845600,
-  "history": [{ "date": "2026-11-30", "close": 1562.1 }],
-  "is_mock": true,
-  "data_source": "SIMULATED_DEMO_DATA",
-  "disclaimer": "本接口返回的全部行情均为教学演示用模拟数据……"
-}
-```
+[StockDashboard.jsx](frontend/src/components/StockDashboard.jsx) 按代码和周期加载数据并取消过时请求。[PriceChart.jsx](frontend/src/components/PriceChart.jsx) 使用 TradingView Lightweight Charts 的共享时间轴绘制价格、成交量及指标。区间对比按选定的交易日数量计算，拖动主图只改变视口。
 
-未知代码返回：
-
-```json
-{
-  "detail": {
-    "error": "stock_not_found",
-    "message": "未找到股票代码“999999”。本演示仅收录 10 只 A 股，请尝试 600519、300750 或 000001。",
-    "code": "999999",
-    "suggestions": ["600519", "300750", "000001"]
-  }
-}
-```
-
-## 5. 关键代码讲解
-
-### 5.1 后端如何返回 Mock 数据
-
-[mock_data.py](backend/app/mock_data.py) 中的 `MOCK_STOCKS` 是手工编写的演示数据；`_build_history()` 使用固定随机种子生成 90 个交易日的确定性走势，因此刷新页面不会出现完全不同的图形。`get_stock_payload()` 每次响应都会附带 `is_mock`、`data_source` 与免责声明。
-
-[main.py](backend/app/main.py) 做了三件事：
-
-1. 从 `ALLOWED_ORIGINS` 读取允许的前端域名，配置 CORS；
-2. `normalize_code()` 把 `600519.SH`、`sh600519` 统一成 `600519`；
-3. 找不到代码时抛出 `HTTPException(404, detail={...})`，而不是让前端拿到 500。
-
-### 5.2 前端如何请求并展示
-
-[api.js](frontend/src/lib/api.js) 从 `VITE_API_BASE_URL` 读取后端地址，默认是 `http://127.0.0.1:8000`。它区分三种失败：网络断开、HTTP 404、响应 JSON 不完整，并把后端的 `detail.message` 转成页面提示。
-
-[App.jsx](frontend/src/App.jsx) 用 `idle → loading → success / error` 状态机控制页面；`AbortController` 会取消上一次请求，避免快速点击时旧结果覆盖新结果。输入不合法时在本地直接提示，不发送无意义请求。
-
-### 5.3 行情图
-
-[PriceChart.jsx](frontend/src/components/PriceChart.jsx) 用 Recharts 的 `AreaChart` 展示模拟收盘价，`1M / 3M` 按钮实际切换 30 / 90 个数据点。图表、卡片和工具栏中的每个按钮都有真实行为，没有占位按钮。
-
-### 5.4 上节课指导对齐：v1 与适配器
-
-[market_adapter.py](backend/app/market_adapter.py) 提供 `MarketDataAdapter` 接口，当前实现是 `MockMarketAdapter`。`main.py` 在保留旧 `/api/stock/{code}` 的同时增加 `/api/v1/stocks/search`、`/quote`、`/history`，因此旧前端不受影响，后续可以把 Mock 适配器替换成 AkShare/Tushare。
-
-### 5.5 本节课 CP1：真实场外新闻
+### 5.1 第二次作业 CP1：真实场外新闻
 
 [adapter.py](backend/adapter.py) 调用 [eastmoney.py](backend/app/intel/eastmoney.py) 的东方财富新闻搜索接口，并把 CP1 命令行快照写入 `backend/data/sample_raw_600519.json` 和相应 JSONP。
 
-### 5.6 本节课 CP2 / CP3：场外资讯
+### 5.2 第二次作业 CP2 / CP3：场外资讯
 
 本地启动两端后，在页面顶部切换到「场外资讯」。输入 `600519`、`贵州茅台` 或 `量子通信`，点击「搜索资讯」，再在任意一条结果点击「查看原始文本」。也可直接请求 `GET /api/v1/intel?q=600519`。
 
@@ -243,11 +169,11 @@ Invoke-RestMethod http://127.0.0.1:8000/api/stock/600519 |
 ## 6. 测试
 
 ```powershell
-# 后端：20 个测试
+# 后端：25 个测试
 cd backend
 .\.venv\Scripts\python.exe -m pytest
 
-# 前端：6 个测试
+# 前端：10 个测试
 cd ..\frontend
 npm test
 
@@ -261,6 +187,7 @@ npm run build
 
 | 位置 | 变量 | 默认值 | 用途 |
 | --- | --- | --- | --- |
+| backend | `STOCKINSIGHT_MARKET_DB` | backend/data/market.sqlite3 | 行情快照 |
 | backend | `ALLOWED_ORIGINS` | 本地 5173/4173 | 逗号分隔的 CORS 白名单 |
 | backend | `ALLOWED_ORIGIN_REGEX` | `https://.*\.vercel\.app` | 允许 Vercel 预览域名 |
 | frontend | `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | 后端 API 根地址 |
@@ -308,7 +235,7 @@ git push -u origin main
 Invoke-RestMethod https://<服务名>.onrender.com/api/health
 ```
 
-浏览器打开 Vercel 地址，依次查询 `600519`、`300750`、`999999`，确认结果卡片、走势图、404 提示和 Network 面板均正常。
+浏览器打开 Vercel 地址，依次查询 `600519`、`300750`、`999999`，确认结果卡片、走势图、422 提示和 Network 面板均正常。
 
 ## 9. 验收清单
 
@@ -340,8 +267,4 @@ D:\texlive\2026\bin\windows\xelatex.exe StockInsight_Report.tex
 
 ## 11. 已知限制
 
-- 模拟行情覆盖 10 只股票。资讯查询支持自由关键词，覆盖范围与排序受东方财富分词和搜索结果影响。
-- 资讯存储范围为搜索结果中返回的新闻片段，全文可通过原文链接阅读。
-- 免费 Render 实例会冷启动，首次 API 请求可能较慢；
-- 上节课指导书中的 K 线/成交量视觉是推荐方案，本项目当前仍使用 Recharts 面积折线图；
-- 本项目用于课程演示，不构成投资建议。
+行情按需查询，可能延迟，只支持沪深 A 股代码和沪深 300（000300）。名称搜索限常用股。日线不复权，分红、拆股和送转会造成价格跳变，区间表现未计入股息和交易成本。SQLite 保留每个周期的最新快照，分时没有跨日归档。新闻为东方财富返回的摘要。项目仅供教学，不构成投资建议。

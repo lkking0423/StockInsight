@@ -40,3 +40,5 @@ docs/*.synctex.gz
 Thumbs.db
 .vscode/
 .idea/
+backend/data/market.sqlite3*
+backend/pytest-of-*/

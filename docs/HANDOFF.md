@@ -1,6 +1,17 @@
 # StockInsight 交接说明
 
-更新时间：2026-12-08
+更新时间：2026-12-12
+
+## 第三次作业 · 真实行情
+
+[学校行情看板](http://10.122.239.20:21773/) · [真实日线](http://10.122.239.20:21773/api/v1/market/002594?limit=2) · [验收与算法说明](../README.md)
+
+- 首页已改成腾讯财经真实日线与分时，React 使用 Lightweight Charts。新闻保留在 `?q=002594#intel`。下文的模拟行情、旧截图和 PDF 记录前两次作业。
+- 真实行情在 `backend/app/market/`，使用独立的 `market.sqlite3`。旧版 `/api/stock/` 和 `/api/v1/stocks/` 仍是模拟接口。新看板只请求 `/api/v1/market/`。
+- 后续融合按北京时间、新闻原始发布时间和已收盘交易日对齐。正式回测应补充除权处理、交易成本和可成交性检查。当前区间表现只比较未复权收盘价格变化，尚未训练模型或实现交易策略。
+- 服务器更新要重建前端，保留 `StockInsight_Report.pdf` 和两个 SQLite 文件。不要提交缓存或登录信息。
+
+## 以下为前两次作业的历史交接（2026-12-08）
 
 项目目录：`D:\AAA\StockInsight`  
 仓库：<https://github.com/lkking0423/StockInsight>  

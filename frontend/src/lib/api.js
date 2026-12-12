@@ -33,7 +33,7 @@ async function getJson(path, { signal } = {}) {
   } catch (error) {
     if (error?.name === 'AbortError') throw error
     throw new ApiError(
-      '无法连接后端服务。请确认 FastAPI 已在 http://127.0.0.1:8000 启动。',
+      '无法连接后端服务，请检查网络后重试。',
       { status: 0, cause: error },
     )
   }
@@ -73,6 +73,16 @@ export async function fetchIntel(query, options) {
   const { payload, status } = await getJson(`/api/v1/intel?${params}`, options)
   if (!Array.isArray(payload?.items)) {
     throw new ApiError('资讯响应格式不完整，请稍后重试。', { status, payload })
+  }
+  return payload
+}
+
+export async function fetchMarket(code, period, signal, limit = 300) {
+  const { payload } = await getJson(
+    `/api/v1/market/${encodeURIComponent(code)}?period=${period}&limit=${limit}`, { signal },
+  )
+  if (payload?.is_mock !== false || payload.code !== code || payload.period !== period || !payload.bars?.length) {
+    throw new ApiError('行情数据不完整，请稍后重试。')
   }
   return payload
 }

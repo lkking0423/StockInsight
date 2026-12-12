@@ -3,15 +3,9 @@ import { formatDateTimeFull } from '../lib/format'
 
 export default function TerminalClock() {
   const [now, setNow] = useState(() => new Date())
-
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000)
-    return () => window.clearInterval(timer)
+    const timer = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(timer)
   }, [])
-
-  return (
-    <span className="terminal-clock" title="Asia/Shanghai">
-      {formatDateTimeFull(now)} CST
-    </span>
-  )
+  return <span>北京时间　{formatDateTimeFull(now).slice(-8)}</span>
 }

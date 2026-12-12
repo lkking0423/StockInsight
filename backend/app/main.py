@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .intel.routes import router as intel_router
+from .market.routes import router as market_router
 from .market_adapter import market_adapter
 
 from .mock_data import (
@@ -30,7 +31,7 @@ from .models import ErrorDetail, HealthResponse, StockResponse
 
 load_dotenv()
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "3.0.0"
 DEFAULT_ORIGINS = (
     "http://localhost:5173,http://127.0.0.1:5173,"
     "http://localhost:4173,http://127.0.0.1:4173"
@@ -47,7 +48,7 @@ def _cors_origins() -> list[str]:
 app = FastAPI(
     title="StockInsight API",
     description=(
-        "A-share course project with simulated quotes and real news snippets "
+        "Real A-share OHLCV and intraday prices under /api/v1/market, legacy mock routes and news "
         "from Eastmoney's public search."
     ),
     version=APP_VERSION,
@@ -69,8 +70,8 @@ def api_root() -> dict[str, object]:
         "version": APP_VERSION,
         "docs": "/docs",
         "health": "/api/health",
-        "data_mode": "mock",
-        "disclaimer": MOCK_DISCLAIMER,
+        "data_mode": "mixed",
+        "market": "/api/v1/market/002594",
     }
 
 
@@ -87,7 +88,7 @@ def health() -> HealthResponse:
         status="ok",
         service="stockinsight-api",
         version=APP_VERSION,
-        data_mode="mock",
+        data_mode="mixed",
         timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
     )
 
@@ -196,6 +197,7 @@ def stocks() -> dict[str, object]:
     }
 
 
+app.include_router(market_router)
 app.include_router(intel_router)
 
 # Must be added last: the mount catches every non-API path, including "/".

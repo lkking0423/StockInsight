@@ -34,7 +34,7 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
     service: str
     version: str
-    data_mode: Literal["mock"]
+    data_mode: Literal["mixed"]
     timestamp: str
 
 
