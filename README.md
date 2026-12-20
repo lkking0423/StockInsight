@@ -5,6 +5,14 @@
 
 StockInsight 是基于 React、FastAPI 和 SQLite 的沪深行情与新闻看板。
 
+**第四次作业**　[智能研判 · 校园网或 VPN](http://10.122.239.20:21773/?q=002594#fusion) · [一页论文](docs/StockInsight_Report_4.pdf) · [比亚迪综合分析](docs/Fusion_002594.md) · [训练与复现](research/fusion/README.md)
+
+选择「智能研判」，切换 27 只深市股票，核对截至 2026-12-18 15:00 的新闻证据、盘面指标、KiT 路径和 LightGBM 评分。切换路径日期、查看屏蔽文本前后的评分差，或在滚动验证表切换逻辑回归。点击「下载个股报告」保存自动生成的分析说明。
+
+2,673 个带标签样本中有 2,290 个含近期文本。三轮合计 1,215 次样本外预测。加入文本后 LightGBM 的 AUC 从 0.502 降至 0.475，逻辑回归从 0.546 降至 0.536。实验没有显示稳定的预测增益，模型评分未经校准。研判使用历史快照，行情和资讯保留在线查询。
+
+![比亚迪综合研判与滚动验证](docs/fusion-dashboard.png)
+
 **第三次作业**　[学校服务器 · 校园网或 VPN](http://10.122.239.20:21773/)　[学校域名](http://bupt.ibyteai.com:21773/)　[接口文档](http://10.122.239.20:21773/docs)　[代码](https://github.com/lkking0423/StockInsight)
 
 ![比亚迪日 K、均线、成交量与 MACD](docs/market-dashboard.png)

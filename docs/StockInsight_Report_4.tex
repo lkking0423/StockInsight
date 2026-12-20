@@ -1,0 +1,75 @@
+\documentclass[a4paper,UTF8,10pt]{ctexart}
+\usepackage[top=15mm,bottom=14mm,left=19mm,right=19mm]{geometry}
+\usepackage{booktabs,amsmath,titlesec,tikz,hyperref}
+\definecolor{ink}{HTML}{142E4A}
+\definecolor{blue}{HTML}{1E579B}
+\definecolor{mute}{HTML}{455A74}
+\hypersetup{colorlinks=true,urlcolor=blue,pdftitle={A 股新闻情感与行情路径的时间对齐及融合检验},pdfauthor={林康锴}}
+\pagestyle{empty}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+\titleformat{\section}{\normalsize\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.5mm}{1mm}
+\begin{document}
+\noindent\textcolor{blue}{\small\bfseries StockInsight \quad 多模态机器学习}\hfill
+\textcolor{mute}{\small 第四次作业 \quad 2026 年 12 月 20 日}\par
+\vspace{1mm}
+\noindent\textcolor{ink}{\rule{\linewidth}{.75pt}}\par
+\begin{center}
+{\Large\bfseries\color{ink} A 股新闻情感与行情路径的时间对齐及融合检验}\\[1.8mm]
+{\small 林康锴 \quad 2026111773 \qquad
+\href{http://10.122.239.20:21773/?q=002594\#fusion}{校内研判页}\quad
+\href{https://github.com/lkking0423/StockInsight/blob/main/docs/Fusion_002594.md}{比亚迪完整报告}\quad
+\href{https://github.com/lkking0423/StockInsight/tree/main/research/fusion}{源码与复现实验}}
+\end{center}
+\vspace{-1.5mm}
+\noindent\textbf{摘要}\quad 本文以 27 只深市股票为样本，将新闻、公告、量价指标与生成式行情模型的预测路径按收盘时点对齐，检验文本能否改善五日涨跌排序。三轮滚动验证得到 1,215 个样本外预测，完整 LightGBM 的 AUC 为 0.475，比仅用行情和 KiT 低 0.027。比亚迪案例展示了正负证据如何共同影响评分。
+\section{引言}
+同一事件可能被多家媒体重复报道，盘后消息又可能被错误地归入当日行情。本文将每只股票的一个交易日作为一条样本。新闻能否改变单只股票的判断？这种变化能否在未参与拟合的日期改善预测？
+\section{方法}
+\textbf{数据与时间对齐。}从 30 只候选股中剔除 3 只新闻历史覆盖不足的股票。清洗东方财富标题后保留 3,839 条新闻、936 条公告。以北京时间 15:00 为截止点，回溯 168 小时，按链接、规范化标题和相似度去重。盘后消息最早在下一交易日收盘进入特征。腾讯财经前复权日线用于计算动量、量比、均线偏离、MACD、RSI 等指标。
+
+\textbf{文本量化与模型。}\href{https://huggingface.co/bardsai/finance-sentiment-zh-base}{金融 BERT} 对标题输出情感 $s_i=P_i(\text{正})-P_i(\text{负})$。按事件类型赋予强度 $a_i$ 与半衰期 $h_i$，令 $w_i=a_i2^{-\Delta t_i/h_i}$，以 $\sum_i w_i s_i/\sum_i w_i$ 衡量净情感，加权标准差衡量分歧。无文本时单独标记缺失。\href{https://github.com/Luciferbobo/KiT}{KiT-L} 读取截至当日的 250 根日线，生成 4 条路径，提取第五日收益均值、波动、上涨占比与分位数。冻结两个预训练模型，将情感分别与五日收益和波动率相乘，合计用 24 项特征训练逻辑回归与 LightGBM，标签为 $\mathbf{1}[C_{t+5}>C_t]$。
+\section{实验}
+样本日期为 2026 年 7 月 20 日至 12 月 11 日，共 2,673 个股票交易日，其中 2,290 个有近期文本。自 10 月 12 日起，每轮向前验证 15 个交易日。每次拟合仅纳入标签已在验证开始前确定的样本。同一交易日的所有股票统一划分，结果按样本外预测合并统计。
+\par\vspace{2mm}
+\noindent\begin{minipage}[t]{.55\linewidth}
+\centering{\small\bfseries\color{ink}表 1 \quad 特征消融与模型对照}\par
+\vspace{1mm}
+\small\setlength{\tabcolsep}{4.4pt}\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{lrrrr}
+\toprule
+& 逻辑回归 & \multicolumn{3}{c}{LightGBM}\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+输入 & AUC & AUC & 准确率 & Brier\\
+\midrule
+仅行情 & 0.537 & 0.499 & 51.69\% & 0.268 \\
+仅文本 & 0.470 & 0.500 & 52.84\% & 0.259 \\
+仅 KiT & 0.542 & 0.520 & 53.33\% & 0.252 \\
+行情＋文本 & 0.527 & 0.473 & 51.44\% & 0.272 \\
+行情＋KiT & 0.546 & 0.502 & 52.67\% & 0.265 \\
+三者融合 & 0.536 & 0.475 & 52.10\% & 0.271 \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize\color{mute}AUC 越高越好，Brier 均方误差越低越好。}
+\end{minipage}\hfill
+\begin{minipage}[t]{.43\linewidth}
+\centering{\small\bfseries\color{ink}图 1 \quad 比亚迪五日模拟收盘价（元）}\par
+\vspace{2mm}
+\begin{tikzpicture}[x=1.15cm,y=.181cm,font=\scriptsize]
+\foreach \p in {70,74,78,82} {
+ \draw[black!14] (0,\p)--(5,\p);
+ \node[left,color=mute] at (0,\p){\p};}
+\fill[blue!14] (0,74.450) -- (1,72.793) -- (2,72.411) -- (3,71.534) -- (4,70.422) -- (5,70.047) -- (5,82.007) -- (4,81.809) -- (3,79.040) -- (2,78.466) -- (1,76.827) -- (0,74.450) -- cycle;
+\draw[black!48,dashed] (0,74.45)--(5,74.45);
+\draw[blue,very thick] (0,74.450) -- (1,74.244) -- (2,74.481) -- (3,74.667) -- (4,75.089) -- (5,75.408);
+\foreach \t in {0,...,5} \node[below,color=mute] at (\t,69.7){T+\t};
+\end{tikzpicture}\par
+{\footnotesize\color{mute}另采样 64 条路径用于展示。实线为中位价，阴影为第 5 至第 95 百分位。}
+\end{minipage}
+\par\vspace{2mm}
+\textbf{比亚迪（002594）。}12 月 18 日收盘价为 74.45 元，近五日上涨 1.49\%。近七天 22 条去重文本中，\href{https://finance.eastmoney.com/a/202612143954428333.html}{月销量回升}与\href{https://finance.eastmoney.com/a/202612173957961961.html}{外观诉讼}方向相反，净情感 -0.319，分歧 0.705。诉讼涉及主动维权，负面措辞不足以认定公司受损。固定行情与路径，将文本设为缺失时模型评分为 41.35\%，恢复文本后为 38.17\%，降低 3.18 个百分点。图 1 末日三个分位价为 70.05、75.41、82.01 元。
+\section{结论}
+完整 LightGBM 三轮 AUC 依次为 0.374、0.466、0.613。加入文本后，两种算法的总体 AUC 均下降。屏蔽实验能解释个股评分对文本的敏感性，现有证据不足以证明融合稳定改善预测。历史新闻检索可能漏报，前复权价格为事后快照，且相邻五日标签重叠。后续应延长样本期，保存逐日数据版本并独立检验概率校准与交易成本。
+\end{document}

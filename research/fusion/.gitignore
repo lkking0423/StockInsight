@@ -1,0 +1,10 @@
+/.venv/
+/models/
+/paths/
+/raw/
+/KiT/
+/hf/
+/evidence.json
+/sentiment.json
+/.ruff_cache/
+/out_of_time.csv

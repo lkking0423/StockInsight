@@ -1,0 +1,74 @@
+.fusion { padding-top: 26px; line-height: 1.7 }
+.fusion .panel { padding: 20px 22px; min-width: 0 }
+.fusion .notice a, .f-links a { color: var(--mint) }
+.fusion p { margin: 13px 0; color: #d4dceb }
+.fusion small { display: block; line-height: 1.65 }
+.fusion select { cursor: pointer; font: inherit; background: var(--bg-soft); padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 7px }
+.f-flex, .f-links, .f-title, .f-legend, .f-numbers, .f-study .period { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+.f-flex { justify-content: space-between }
+.f-head { margin-bottom: 20px }
+.f-title select { font-weight: 600 }
+.f-links a { font-size: 13px }
+.f-links a:last-child { background: #254eaa; padding: 7px 14px; border-radius: 8px; color: white }
+.f-links a:last-child:hover { background: #3863c0 }
+.f-grid { display: grid; gap: 16px; grid-template-columns: 1.08fr 1fr 1fr }
+.f-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
+.f-stack .panel:last-child { flex: 1 }
+.f-stack p, .f-study p { font-size: 13px }
+.f-numbers { margin: 17px 0; justify-content: space-between; gap: 8px; align-items: baseline }
+.f-numbers b, .f-numbers strong { display: block; font-size: 20px; margin-top: 3px; line-height: 1.3; font-weight: 550 }
+.f-verdict { background: linear-gradient(155deg, #18253f, var(--panel) 45%) }
+.f-numbers strong { font-size: clamp(24px,2.5vw,37px); letter-spacing: -.04em; color: #a4c1ff }
+.f-comment, .f-bar { display: grid; align-items: baseline; gap: 12px; grid-template-columns: auto 1fr; margin: 12px 0; font-size: 13px }
+.f-comment span { font-weight: 600 }
+.fusion details { border-top: 1px solid var(--line-strong); margin-top: 16px; padding-top: 13px; font-size: 13px }
+.fusion summary { color: var(--mint); cursor: pointer }
+.f-verdict>small { margin-top: 10px }
+.f-bar { align-items: center; grid-template-columns: 46px 1fr 54px; font: 12px var(--mono); margin: 15px 0 }
+.f-bar span:last-child { text-align: right }
+.f-bar div { background: #222d40; height: 6px; position: relative; border-radius: 4px }
+.f-bar i { position: absolute; height: 100%; border-radius: 3px }
+.f-bar div:before { content: ''; position: absolute; left: 50%; top: -3px; width: 1px; height: 12px; background: var(--muted) }
+.f-fan svg[role] { margin: 14px 0 4px; width: 100%; overflow: visible; font: 14px var(--mono); fill: var(--muted) }
+.f-legend { font-size: 12px; gap: 12px; color: #d1dff3; margin-bottom: 12px }
+.f-legend select { margin-left: 7px; padding: 3px }
+.f-article { padding: 13px 0; border-top: 1px solid var(--line); justify-content: space-between; font-size: 13px }
+.f-article small { font-size: 11px; margin-bottom: 3px }
+.f-article div+div:last-child { text-align: right; flex-shrink: 0 }
+.f-article:hover { color: var(--mint) }
+.f-article svg { display: inline; vertical-align: middle; color: var(--mint) }
+.f-study { grid-column: 1 / -1 }
+.f-study .period { gap: 0; font-size: 13px }
+.f-scroll { overflow-x: auto }
+.f-study table { border-collapse: collapse; width: 100%; min-width: 545px; text-align: right; font: 14px var(--mono) }
+.f-study th, .f-study td { padding: 10px 14px; border-top: 1px solid var(--line) }
+.f-study td:first-child, .f-study th:first-child { text-align: left; font-family: var(--sans) }
+.f-study th { color: var(--muted); font: 12px var(--sans) }
+.f-study tr:last-child td { color: #b9d2ff; background: #19263c }
+@media(max-width: 1170px) {
+  .f-grid { grid-template-columns: 1fr 1fr }
+  .f-grid>.panel:nth-child(3) { grid-column: 1 / -1 }
+}
+@media(max-width: 900px) {
+  .topbar { gap: 15px }
+  nav { gap: 16px }
+}
+@media(max-width: 760px) {
+  .topbar { gap: 0 }
+  .fusion { padding-top: 16px }
+  .fusion .panel { padding: 15px }
+  .f-title { gap: 8px 16px }
+  .f-grid { display: flex; flex-direction: column; gap: 12px }
+  .f-head { margin-bottom: 13px; gap: 10px }
+  .f-legend { gap: 6px }
+  .f-study th, .f-study td { padding: 10px 7px }
+  .f-numbers b { font-size: 17px }
+}
+@media(max-width: 395px) {
+  .brand { font-size: 16px }
+  nav { gap: 12px; font-size: 12px }
+}
+@media(max-width: 333px) {
+  .topbar { justify-content: center; padding-top: 12px }
+  nav { width: 100%; justify-content: space-around; height: 45px }
+}

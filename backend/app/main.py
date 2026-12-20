@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from .fusion import router as fusion_router
 from .intel.routes import router as intel_router
 from .market.routes import router as market_router
 from .market_adapter import market_adapter
@@ -31,7 +32,7 @@ from .models import ErrorDetail, HealthResponse, StockResponse
 
 load_dotenv()
 
-APP_VERSION = "3.0.0"
+APP_VERSION = "4.0.0"
 DEFAULT_ORIGINS = (
     "http://localhost:5173,http://127.0.0.1:5173,"
     "http://localhost:4173,http://127.0.0.1:4173"
@@ -49,7 +50,7 @@ app = FastAPI(
     title="StockInsight API",
     description=(
         "Real A-share OHLCV and intraday prices under /api/v1/market, legacy mock routes and news "
-        "from Eastmoney's public search."
+        "from Eastmoney's public search. Frozen multimodal research under /api/v1/fusion."
     ),
     version=APP_VERSION,
 )
@@ -199,6 +200,7 @@ def stocks() -> dict[str, object]:
 
 app.include_router(market_router)
 app.include_router(intel_router)
+app.include_router(fusion_router)
 
 # Must be added last: the mount catches every non-API path, including "/".
 if STATIC_DIR.is_dir():

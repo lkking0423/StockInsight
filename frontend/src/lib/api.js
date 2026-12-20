@@ -21,7 +21,7 @@ function messageFromPayload(payload, status) {
   return `请求失败（HTTP ${status}），请稍后重试。`
 }
 
-async function getJson(path, { signal } = {}) {
+export async function getJson(path, { signal } = {}) {
   let response
 
   try {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Clock3, Search } from 'lucide-react'
 import { API_BASE_URL } from './lib/api'
 import { resolveCode, symbols } from './lib/market'
+import Fusion from './components/Fusion'
 import IntelFeed from './components/IntelFeed'
 import StockDashboard from './components/StockDashboard'
 import TerminalClock from './components/TerminalClock'
@@ -41,11 +42,11 @@ function Lookup({ select }) {
 
 function route() {
   const q = new URLSearchParams(location.search).get('q')?.trim().slice(0, 64)
-  return { intel: location.hash === '#intel', code: resolveCode(q || '') || '002594', q }
+  return { fusion: location.hash === '#fusion', intel: location.hash === '#intel', code: resolveCode(q || '') || '002594', q }
 }
 
 export default function App() {
-  const [{ intel, code, q }, setRoute] = useState(route)
+  const [{ fusion, intel, code, q }, setRoute] = useState(route)
   useEffect(() => {
     function navigate() { setRoute(route()); window.scrollTo(0, 0) }
     window.addEventListener('popstate', navigate)
@@ -64,14 +65,15 @@ export default function App() {
     <header><div className="wrap topbar">
       <a className="brand" href="./"><img src="/favicon.svg" width="32" alt=""/>StockInsight</a>
       <nav>
-        <a href="#quote" aria-current={!intel ? 'page' : undefined}>行情看板</a>
+        <a href="#quote" aria-current={!intel && !fusion ? 'page' : undefined}>行情看板</a>
         <a href="#intel" aria-current={intel ? 'page' : undefined}>场外资讯</a>
+        <a href="#fusion" aria-current={fusion ? 'page' : undefined}>智能研判</a>
       </nav>
-      {!intel && <Lookup select={select}/>}
+      {!intel && !fusion && <Lookup select={select}/>}
       <div className="clock"><Clock3 size={14}/><TerminalClock/></div>
     </div></header>
     <main className="wrap">
-      {intel ? <IntelFeed initialQuery={q || code} openInitialComparison={Boolean(q)}/>
+      {fusion ? <Fusion code={code}/> : intel ? <IntelFeed initialQuery={q || code} openInitialComparison={Boolean(q)}/>
         : <StockDashboard code={code} select={select}/>}
     </main>
     <footer className="wrap">
