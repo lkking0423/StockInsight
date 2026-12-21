@@ -1,0 +1,8 @@
+/raw/
+/models/
+/data/*.parquet
+/data/review*.csv
+/benchmark.parquet
+*.part
+*.log
+/.ruff_cache/
