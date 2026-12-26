@@ -1,0 +1,40 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\usepackage[left=21mm,right=21mm,top=22mm,bottom=21mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,booktabs,titlesec,fancyhdr,tabularx,graphicx,tikz,pgfplots,hyperref}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{112E49}
+\definecolor{blue}{HTML}{2659AC}
+\definecolor{green}{HTML}{007F73}
+\definecolor{gold}{HTML}{B56518}
+\definecolor{grey}{HTML}{50677D}
+\hypersetup{colorlinks=true,urlcolor=blue,pdfauthor={林康锴}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{ink}StockInsight\quad\color{green}05\quad\small 多模态机器学习}
+\fancyhead[R]{\small\color{grey}北京邮电大学\quad 林康锴\enspace 2026111773}
+\fancyfoot[L]{\footnotesize\color{grey}2026 年 12 月\quad 课程研究\quad 前复权价格模拟，非投资建议}
+\fancyfoot[R]{\sffamily\small\color{green}\thepage}
+\renewcommand{\headrulewidth}{.5pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.28}
+\titleformat{\section}{\large\bfseries\color{ink}}{\textcolor{green}{\thesection}}{.7em}{}
+\titlespacing*{\section}{0pt}{3mm}{1mm}
+\newcommand{\topic}[1]{\par\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\capline}[1]{\par\noindent{\small\color{grey}#1}\par}
+\newcommand{\headline}[2]{\noindent{\color{green}\small\sffamily\bfseries #1}\par\vspace{1mm}\noindent{\color{ink}\LARGE\bfseries #2}\par\vspace{2mm}}
+\newcommand{\links}{\noindent\small{\href{http://10.122.239.20:21773/?q=002594\#backtest}{校园网演示}\quad
+\href{https://github.com/lkking0423/StockInsight}{完整代码}\quad
+\href{https://github.com/lkking0423/StockInsight/tree/main/research/step5}{实验记录与复现}\quad
+\href{http://10.122.239.20:21773/Review_5.pdf}{项目复盘}}\par\normalsize}
+\newcommand{\equity}{\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=6.1cm,ymajorgrids,grid style={black!9},axis line style={black!20},axis x line*=bottom,axis y line*=left,
+tick style={draw=none},xtick={0,20,40,60,80,98},xticklabels={07/20,08/17,09/14,10/20,11/17,12/11},xmin=0,xmax=98,
+ylabel={归一净值},ytick={.85,.90,.95,1,1.05,1.10},tick label style={font=\small,color=grey},legend style={draw=none,at={(.5,1.03)},anchor=south,font=\small},legend columns=3]
+\addplot[green,very thick] table [x expr=\coordindex,y=nav,col sep=comma]{../research/step5/curve.csv};
+\addplot[gold,thick] table [x expr=\coordindex,y=hold,col sep=comma]{../research/step5/curve.csv};
+\addplot[blue,thick] table [x expr=\coordindex,y=index,col sep=comma]{../research/step5/curve.csv};
+\legend{完整策略,买入持有,沪深 300}
+\end{axis}
+\end{tikzpicture}\end{center}}

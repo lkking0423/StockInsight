@@ -14,7 +14,9 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, RedirectResponse
 
+from .backtest import router as backtest_router
 from .fusion import router as fusion_router
 from .intel.routes import router as intel_router
 from .market.routes import router as market_router
@@ -32,7 +34,7 @@ from .models import ErrorDetail, HealthResponse, StockResponse
 
 load_dotenv()
 
-APP_VERSION = "4.0.0"
+APP_VERSION = "5.0.0"
 DEFAULT_ORIGINS = (
     "http://localhost:5173,http://127.0.0.1:5173,"
     "http://localhost:4173,http://127.0.0.1:4173"
@@ -50,7 +52,7 @@ app = FastAPI(
     title="StockInsight API",
     description=(
         "Real A-share OHLCV and intraday prices under /api/v1/market, legacy mock routes and news "
-        "from Eastmoney's public search. Frozen multimodal research under /api/v1/fusion."
+        "from Eastmoney's public search. Frozen research under /api/v1/fusion and /api/v1/backtest."
     ),
     version=APP_VERSION,
 )
@@ -201,6 +203,25 @@ def stocks() -> dict[str, object]:
 app.include_router(market_router)
 app.include_router(intel_router)
 app.include_router(fusion_router)
+app.include_router(backtest_router)
+
+
+def _course_pdf(name):
+    for path in (STATIC_DIR.parent.parent / "docs" / name, STATIC_DIR / name):
+        if path.is_file():
+            return FileResponse(path)
+    return RedirectResponse("https://github.com/lkking0423/StockInsight/blob/main/docs/" + name)
+
+
+@app.get("/StockInsight_Report_5.pdf", include_in_schema=False)
+def study_paper():
+    return _course_pdf("StockInsight_Report_5.pdf")
+
+
+@app.get("/Review_5.pdf", include_in_schema=False)
+def study_review():
+    return _course_pdf("Review_5.pdf")
+
 
 # Must be added last: the mount catches every non-API path, including "/".
 if STATIC_DIR.is_dir():

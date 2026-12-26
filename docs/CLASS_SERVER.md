@@ -64,7 +64,7 @@ git pull origin main
 cd ~/StockInsight/frontend
 npm ci
 VITE_API_BASE_URL=/ npm run build:server
-cp ../docs/StockInsight_Report.pdf ../backend/static/StockInsight_Report.pdf
+cp ../docs/StockInsight_Report.pdf ../docs/StockInsight_Report_4.pdf ../docs/StockInsight_Report_5.pdf ../docs/Review_5.pdf ../backend/static/
 ```
 
 `build:server` 会把产物写入：
@@ -178,7 +178,7 @@ git pull origin main
 cd frontend
 npm ci
 VITE_API_BASE_URL=/ npm run build:server
-cp ../docs/StockInsight_Report.pdf ../backend/static/StockInsight_Report.pdf
+cp ../docs/StockInsight_Report.pdf ../docs/StockInsight_Report_4.pdf ../docs/StockInsight_Report_5.pdf ../docs/Review_5.pdf ../backend/static/
 ~/start_stockinsight.sh
 ```
 
