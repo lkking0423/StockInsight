@@ -1,0 +1,18 @@
+{
+  "online_auc": 0.5891916640071108,
+  "online_brier": 0.2488681188790875,
+  "online_accuracy": 0.5483749055177627,
+  "flips": 271,
+  "failed_rises": 183,
+  "profitable_despite_nonrise": 88,
+  "verified_closed": 82,
+  "reasons": {
+    "term": 46,
+    "stop": 26,
+    "profit": 10
+  },
+  "cash_scaled_old": -0.00525480696419643,
+  "saved_cost": 949.9192764169802,
+  "after_cost_gap_per_million": 962.0666753298312,
+  "gross_gap_per_million": 12.147398912851031
+}
