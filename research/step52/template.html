@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockInsight · 横截面选股检验</title>
+<style>
+:root{color-scheme:dark;--mint:#56e3c9;--dim:#a2b4ca;--edge:#27384b;--paper:#111d2a;--gold:#ffca80}
+*{box-sizing:border-box}body{margin:0;background:#09121d;color:#eef5ff;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1280px,94%);margin:auto}header,.head{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--edge);padding:18px 0;margin-bottom:25px}b{font-weight:650}header b{font:700 22px Arial}em{color:var(--mint);font-style:normal}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.5px}h2{font-size:18px}p,small,label{color:var(--dim)}p{margin:9px 0;font-size:14px}small{font-size:13px}select,button{font:inherit;color:inherit;background:#162738;border:1px solid #37516a;padding:6px 12px;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--mint)}section,article{background:var(--paper);border:1px solid var(--edge);padding:20px;border-radius:13px;min-width:0}section{margin:15px 0}.grid,#stats{display:grid;grid-template-columns:2.12fr 1fr;gap:14px;margin:16px 0}#stats{grid-template-columns:repeat(4,1fr)}#stats article{padding:14px 20px}strong{display:block;font:650 31px/1.5 Arial;color:var(--mint)}#legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px}.tip{position:absolute;pointer-events:none;padding:8px 13px;background:#06101ef5;border:1px solid #425873;border-radius:6px;font-size:13px;white-space:nowrap}canvas{display:block;width:100%;height:276px;touch-action:pan-y}#evidence p{font-size:15px;line-height:1.8;margin:14px 0}#evidence b{color:var(--gold)}hr{border:none;border-top:1px solid var(--edge);margin:16px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:10px;text-align:right;border-bottom:1px solid var(--edge)}th{color:var(--dim);font-weight:500}td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#1a2b3e}.picked{color:var(--mint);background:#142b32}summary{cursor:pointer}footer{padding:12px 0 36px;color:var(--dim);font-size:13px}#note{font-size:16px;color:#ccd9ec}.tag{font-size:13px;letter-spacing:1.5px;color:var(--mint)}
+@media(max-width:950px){.grid{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr}section,article{padding:14px}}
+@media(max-width:550px){strong{font-size:24px}#stats article{padding:11px}#stats{gap:8px}header{margin-bottom:16px}#legend{gap:9px}select{max-width:100%;font-size:14px}canvas{height:238px}}
+</style></head>
+<body><header><div><b>StockInsight</b>　<span class="tag">05.2　选股研究</span></div>
+<select id="scope" aria-label="实验区间"><option value="long">长期检验　2024 — 2026</option><option value="recent">同期对照　2026 年 4 月起</option></select></header>
+<main><div class="head"><h1>模型能选出表现更好的股票吗？</h1><small id="dates"></small></div>
+<p id="note"></p><div id="stats"></div>
+<div class="grid"><article><div class="head"><h2>累计收益</h2><select id="phase" aria-label="首次调仓偏移"><option value="0">预定起点</option><option value="1">推迟 1 个交易日</option><option value="2">推迟 2 个交易日</option><option value="3">推迟 3 个交易日</option><option value="4">推迟 4 个交易日</option></select></div>
+<div id="legend"></div><div style="position:relative"><canvas id="chart" aria-label="模型、随机、买入持有及沪深300的累计收益对比"></canvas><div id="tip" class="tip" hidden></div></div>
+<small>阴影为同期随机组合第 5 至 95 百分位。悬停或轻触图表查看各日结果。</small></article>
+<article id="evidence"></article></div>
+<section><div class="head"><h2>同一批股票，不同选法</h2><button id="download">导出当前净值 CSV ↓</button></div>
+<p>首次调仓偏移只影响模拟交易。点击策略行可将它加入主图，比较同一时间区间的走势。</p>
+<div id="arms" class="scroll"></div><p id="diff"></p></section>
+<section><h2>调仓推迟几天，结论还成立吗？</h2><p>固定买入排名前十的股票，每五个交易日换仓，依次错开起始日。各组行情高度重叠。</p><div id="robust" class="scroll"></div></section>
+<section><h2>每天的预测排名与随后五日收益排名</h2><p id="icnote"></p><div id="quality" class="scroll"></div><p id="bucket"></p></section>
+<section><details><summary>查看实验方法、费用与限制</summary>
+<p>116 只人工选定的沪深股票。2023 年开始训练，按季度扩展训练集。只有卖出日早于当季首日的标签可参与训练。每天按收盘时可见的过去 21 日行情决定可选池。用下一交易日开盘至第六个交易日开盘的相对收益构造五档标签，训练 LightGBM LambdaRank。收益回归直接预测超出股票池均值的部分。缺报价不填收益标签，实盘模拟保留未成交。</p>
+<p>年初至年末的完整季度仅在数据允许时计入。近期实验从 2025 年 10 月起训练短窗模型，分别使用 15 项行情、行情加 20 项精确时间公告特征，另比较同日期的长期模型与 5.1 净盈利评分。5.1 缺少的 5 项评分以当日中位数补齐。原股票池与部分历史区间已用于开发，前复权历史可能修订。</p>
+<p>模拟本金 1 亿元，目标股票仓位 95%，每轮先卖再买，连续入选也计双边费用。100 股取整，科创板最低 200 股。每边滑点 10 个基点，佣金 2.5 个基点且至少 5 元，过户费 0.1 个基点，卖出税费 5 个基点。停牌或近似触及开盘涨跌停时按方向拒绝，卖单逐日重试。不模拟订单簿冲击、特殊处理股及特殊交易日的全部规则。回撤按每日开盘成交后估值计算。</p>
+<p>随机对照每轮从同一可选池无放回抽十只，共 1,000 条路径。行业对照按目标持仓中的研究分组分别随机抽取。百分位只描述这段历史的相对位置。95% 区间按 10 交易日循环区块抽样 5,000 次估计。ICIR 为每日 Rank IC 均值除以样本标准差，未年化。买入持有只在首尾交易，指数采用同期沪深 300 开盘点位。</p></details></section>
+<footer>StockInsight　/　5.2 独立研究　·　历史模拟结果仅供课程实验。所有计算均已离线完成。</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),pct=(v,d=2)=>(v*100).toFixed(d)+'%',num=v=>v.toFixed(4)
+const nameOf={rank:'行情排序',reg:'相对收益回归',hold:'买入持有',random:'随机十股均值',mom:'五日动量',rev:'五日反转',equal:'同频全池等权',index:'沪深 300',text:'行情 + 公告',prior:'5.1 评分排序',extended:'长期模型同期'}
+let chosen='rank',c,colors
+function table(id,labels,rows){$(id).innerHTML='<table><thead><tr>'+labels.split('|').map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([key,...cells])=>'<tr class="'+(key?'picked':'')+'">'+cells.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function draw(j){
+const canvas=$('chart'),w=canvas.clientWidth,h=canvas.clientHeight,ctx=canvas.getContext('2d'),d=devicePixelRatio
+canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
+const n=c.day.length,X=i=>49+(w-61)*i/(n-1),all=[...Object.keys(colors),'p05','p95'].flatMap(k=>c[k])
+const lo=Math.floor((Math.min(...all,1)-1)*10)/10,hi=Math.ceil((Math.max(...all,1)-1)*10)/10,Y=v=>12+(h-48)*(hi-(v-1))/(hi-lo)
+ctx.font='12px Arial';ctx.fillStyle='#a4b5c7';ctx.textAlign='right'
+for(let r=0;r<=4;r++){let a=lo+(hi-lo)*r/4;ctx.strokeStyle='#2a3a4c';ctx.beginPath();ctx.moveTo(49,Y(1+a));ctx.lineTo(w-12,Y(1+a));ctx.stroke();ctx.fillText(pct(a,a*100%1>.1?1:0),44,Y(1+a)+4)}
+ctx.beginPath();c.p95.forEach((v,i)=>ctx.lineTo(X(i),Y(v)));for(let i=n-1;i>=0;i--)ctx.lineTo(X(i),Y(c.p05[i]));ctx.fillStyle='#668dcc2b';ctx.fill()
+for(let [key,color] of Object.entries(colors).reverse()){
+ctx.lineWidth=key===chosen?2.5:1.5;ctx.beginPath();c[key].forEach((v,i)=>ctx.lineTo(X(i),Y(v)));ctx.strokeStyle=color;ctx.stroke()}
+const count=w>500?5:3;ctx.fillStyle='#9db2c9'
+for(let z=0;z<count;z++){let i=Math.round((n-1)*z/(count-1));ctx.textAlign=z===0?'left':z===count-1?'right':'center';ctx.fillText(c.day[i].slice(0,7),X(i),h-8)}
+const tip=$('tip');tip.hidden=j==null
+if(j!=null){ctx.fillStyle='#c9d0e6';ctx.fillRect(X(j),8,1,h-40);tip.innerHTML=c.day[j]+Object.entries(colors).map(([k,v])=>'<div style="color:'+v+'">'+nameOf[k]+'　'+pct(c[k][j]-1)+'</div>').join('');tip.style.top='12px';tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(j)+(j<n/2?9:-tip.offsetWidth-9)))+'px'}
+}
+function show(){
+const scope=$('scope').value,L=scope==='long',d=data[scope],phase=+$('phase').value
+const rs=d.runs.filter(v=>v.phase===phase),a=rs.find(v=>v.arm===chosen),r=rs[0],ic=d.ic.find(v=>v.period==='all'&&v.arm===chosen)
+c=d.paths[phase]
+$('dates').textContent=a.first+' — '+a.last+'　/　'+a.cycles+' 期'
+$('note').textContent=L?'全样本存在弱排序信号。预定起点表现较好，五种调仓起点中仅两种跑赢买入持有。':'同一批日期重新比较训练窗口和公告特征。短窗加入公告后，排序改善幅度仍有较大不确定性。'
+$('stats').innerHTML=[['日均 Rank IC',num(ic.ic),ic.days+' 日 · '+ic.pairs.toLocaleString()+' 个样本'],[nameOf[chosen]+'净收益',pct(a.ret),'实际平均仓位 '+pct(a.exposure)],['最大回撤',pct(a.drawdown),'按每日开盘估值'],['超过随机组合',pct(a.percentile,1),'共 1,000 组，同频调仓']].map(([k,v,n])=>'<article><small>'+k+'</small><strong>'+v+'</strong><small>'+n+'</small></article>').join('')
+colors={[chosen]:'#58e4c6',hold:'#faca7e',random:'#94acff',index:'#b2bccc'}
+$('legend').innerHTML=Object.entries(colors).map(([k,v])=>'<span style="color:'+v+'">● '+nameOf[k]+' '+pct(c[k].at(-1)-1)+'</span>').join('')
+draw()
+$('evidence').innerHTML=L?'<h2>行业配置能解释多少？</h2><small>补充检验 · 固定长期主模型和预定起点</small><p>按全池随机抽十只，模型超过 <b>99.5%</b> 的随机组合。保留模型选定的行业比例，只在同行业换股后，降至 <b>'+pct(data.sector.pct,1)+'</b>。</p><hr><p>剔除行业均值后，日均排名相关从 0.0376 降至 <b>'+num(data.sector.ic)+'</b>。95% 区间为 ['+num(data.sector.low)+', '+num(data.sector.high)+']，包含零。</p><p>现有证据不足以证明模型在行业内部也能稳定选中赢家。</p>':'<h2>公告带来增益了吗？</h2><p>比较同一起点训练的行情模型和加入公告的模型。日均 Rank IC 提升 <b>'+num(data.delta.change)+'</b>，但 95% 区间为 ['+num(data.delta.low)+', '+num(data.delta.high)+']。</p><hr><p>长期模型同期沿用 2023 年开始的训练记录。5.1 评分只用于排序，未沿用原来的仓位与止损规则。</p>'
+const pick=rs.filter(x=>d.ic.some(v=>v.arm===x.arm))
+table('arms','组合|净收益|最大回撤|实际仓位|买入笔数|超过随机组合',rs.map(x=>[chosen===x.arm,pick.includes(x)?'<button data-arm="'+x.arm+'">'+nameOf[x.arm]+'</button>':nameOf[x.arm],pct(x.ret),pct(x.drawdown),pct(x.exposure),x.buys.toFixed(x.arm==='random'?1:0),x.percentile==null?'—':pct(x.percentile,1)]))
+$('arms').querySelectorAll('button').forEach(el=>el.onclick=()=>{chosen=el.dataset.arm;show()})
+const diff=d.paired.find(x=>x.phase===phase&&x.against==='random')
+$('diff').textContent='行情排序相对随机均值的收益差为 '+(diff.delta*100).toFixed(2)+' 个百分点，按交易日区块重抽的 95% 区间为 ['+(diff.low*100).toFixed(2)+', '+(diff.high*100).toFixed(2)+'] 个百分点。'
+table('robust','首次交易|'+nameOf[chosen]+'|随机均值|买入持有|超过随机组合',d.runs.filter(x=>x.arm===chosen).map(x=>[x.phase===phase,x.first,pct(x.ret),pct(d.paths[x.phase].random.at(-1)-1),pct(d.paths[x.phase].hold.at(-1)-1),pct(x.percentile,1)]))
+$('icnote').textContent='Rank IC 越接近 1，预测排序与实际越一致。按完整评价日计算，与交易起点无关。'
+table('quality','模型 / 时段|日均 Rank IC|95% 区间|ICIR|正相关天数占比|前十平均超额',d.ic.filter(x=>x.period==='all'||(x.arm===chosen&&(L?x.period.length===4:x.period.includes('Q')))).map(x=>[x===ic,x.period==='all'?nameOf[x.arm]:x.period,num(x.ic),'['+num(x.lower10)+', '+num(x.upper10)+']',num(x.icir),pct(x.positive),pct(x.top,3)]))
+$('bucket').textContent=nameOf[chosen]+'按评分由高到低分五组，平均五日超额依次为 '+[1,2,3,4,5].map(j=>pct(ic['q'+j],3)).join('、')+'。该统计使用可观测的开盘价收益，未扣交易费用。'
+}
+$('scope').onchange=()=>{chosen='rank';$('phase').value=0;show()};$('phase').onchange=show
+$('chart').onpointermove=$('chart').onpointerdown=e=>{const w=$('chart').clientWidth;draw(Math.max(0,Math.min(c.day.length-1,Math.round((e.offsetX-49)/(w-61)*(c.day.length-1)))))}
+$('chart').onpointerleave=()=>draw();window.onresize=()=>draw()
+$('download').onclick=()=>{let keys=Object.keys(c).filter(k=>k!=='phase'),s=keys.join(',')+'\n'+c.day.map((_,i)=>keys.map(k=>c[k][i]).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='stockinsight52-'+$('scope').value+'-'+$('phase').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+show()
+</script></body></html>

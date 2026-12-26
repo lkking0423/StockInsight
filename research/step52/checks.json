@@ -1,0 +1,16 @@
+{
+  "long": {
+    "scored": 82999,
+    "ic_days": 712,
+    "tickets": 223074,
+    "filled": 222412,
+    "reconciled_navs": 21390
+  },
+  "recent": {
+    "scored": 19917,
+    "ic_days": 171,
+    "tickets": 61321,
+    "filled": 61254,
+    "reconciled_navs": 6880
+  }
+}
