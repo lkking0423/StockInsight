@@ -70,6 +70,7 @@ export default function App() {
         <a href="#intel" aria-current={intel ? 'page' : undefined}>场外资讯</a>
         <a href="#fusion" aria-current={fusion ? 'page' : undefined}>智能研判</a>
         <a href="#backtest" aria-current={lab ? 'page' : undefined}>策略回测</a>
+        <a href="/research.html#521">选股实验</a>
       </nav>
       {!lab && !intel && !fusion && <Lookup select={select}/>}
       <div className="clock"><Clock3 size={14}/><TerminalClock/></div>

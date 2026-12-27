@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockInsight · 选股实验</title><link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}body{color:#edf4ff;background:#09121d;margin:0;font:14px system-ui,"Microsoft YaHei",sans-serif;display:flex;height:100dvh;flex-direction:column}
+header,nav,aside,a{display:flex;align-items:center}header{padding:12px 3%;border-bottom:1px solid #28384e;gap:16px;flex-wrap:wrap;justify-content:space-between}
+nav,aside{gap:10px;flex-wrap:wrap}a{text-decoration:none;color:#b7c6dd;min-height:34px;gap:5px}nav a{border-radius:6px;padding:5px 12px}a[aria-current],a:hover{color:#56e3c9;background:#16333a}
+aside{gap:18px}iframe{border:0;flex:1;width:100%;min-height:0}
+@media(max-width:800px){header{gap:4px;padding:6px 3%}nav{order:3;width:100%;gap:2px;justify-content:space-between}nav a{font-size:12px;padding:3px 4px}aside{gap:12px}}
+</style></head><body>
+<header><a href="/?q=002594#backtest">← 策略回测</a>
+<nav><a href="#51">5.1　交易目标</a><a href="#52">5.2　选股排名</a><a href="#521">5.2.1　低换手</a></nav>
+<aside><a target="_blank" rel="noopener" href="/StockInsight_Report_5.pdf">论文 ↗</a><a target="_blank" rel="noopener" href="/Review_5.pdf">复盘 ↗</a><a href="https://github.com/lkking0423/StockInsight/tree/main/research" target="_blank" rel="noopener">代码 ↗</a></aside></header>
+<iframe title="选股与交易实验"></iframe>
+<script>
+function update(){
+ const key=['#51','#52','#521'].includes(location.hash)?location.hash:'#521'
+ for(const a of document.querySelectorAll('nav a')) {
+   if(a.hash===key) a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ }
+ document.querySelector('iframe').src='/study-'+key.slice(1)+'.html'
+}
+window.addEventListener('hashchange',update);update()
+</script></body></html>

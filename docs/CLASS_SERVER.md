@@ -21,7 +21,7 @@
 - 服务器：Ubuntu，Python 3.14（`/opt/miniconda3/bin/python`），Node 20，npm 10，Git 2.34
 - 当前部署地址：`http://bupt.ibyteai.com:21773/`
 - IP 备用地址：`http://10.122.239.20:21773/`
-- 当前服务状态：已启动并通过浏览器端到端验证
+- 线上版本以部署后首页、实验页和 PDF 的实际内容核验为准。健康检查中的 5.0.0 是交易 API 的版本
 
 > 主机名 DNS 在部分网络会漂移；若 `bupt.ibyteai.com` 超时，直接用 IP `10.122.239.20`。SSH 主机名偶尔卡 banner 时也用 IP，端口不变。
 
@@ -211,3 +211,13 @@ python3 -m pip --version
 ```
 
 如果某个二进制依赖没有 Python 3.14 的 wheel，可以改用服务器上的 Conda 创建 Python 3.12 环境，或联系老师提供可用版本。
+
+
+## 5.2.1 发布核验
+
+单端口继续提供 5.0 交易 API。前端生产构建默认同源，构建时读取仓库内的三份独立实验和四份课程 PDF。仅需前端构建，不在学校服务器训练模型。不要只检查 API 版本。
+
+- /?q=002594#backtest 应显示个股推演、27 股组合及选股实验入口。
+- /research.html#51、#52、#521 应分别展示成交目标、横截面排名和行业与换手。直接访问 /study-521.html 也可独立使用。
+- /StockInsight_Report_5.pdf 应为 7 页，/Review_5.pdf 应为 2 页，使用 sha256sum 与本地 docs 目录核对。
+- GitHub 的 research/step51、step52、step521 目录内各自保留可下载的离线 index.html。

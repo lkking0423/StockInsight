@@ -5,9 +5,20 @@
 
 StockInsight 是基于 React、FastAPI 和 SQLite 的沪深行情与新闻看板。
 
-**第五次作业**　[策略回测 · 校园网或 VPN](http://10.122.239.20:21773/?q=002594#backtest) · [完整报告](docs/StockInsight_Report_5.pdf) · [项目复盘](docs/Review_5.pdf) · [一键复现](research/step5/README.md) · [交易账本](research/step5/trades.csv)
+## 第五次作业 · 从多模态决策到低换手选股
 
-在「策略回测」点击比亚迪 9 月 28 日的买入记录，回到 9 月 24 日收盘检查开仓依据。再看 10 月 22 日的止损及次日卖出，或切到「27 股组合」核对双基准与反馈实验。数据截至 2026 年 12 月 11 日。完整策略净收益 −0.87%，最大回撤 1.59%，平均仓位 8.99%。低仓位解释了大部分相对优势。
+[研究报告 · 7 页](docs/StockInsight_Report_5.pdf) · [项目复盘 · 2 页](docs/Review_5.pdf) · [校园回测](http://bupt.ibyteai.com:21773/?q=002594#backtest) · [校园选股实验](http://bupt.ibyteai.com:21773/research.html#521) · [备用 IP](http://10.122.239.20:21773/?q=002594#backtest)
+
+若校园网不可用，可以下载 5.1、5.2、5.2.1 目录中的 index.html，用浏览器直接打开，不需要启动服务。前两项与后两项使用不同区间及资金预算，收益不能跨表直接归因。
+
+| 实验 | 研究范围 | 核心结果 |
+|---|---|---|
+| [5.0 决策与回放](research/step5/README.md) | 27 股、99 日，新闻与行情投票 | 组合 −0.87%，平均仓位 8.99%。比亚迪 9 月 24 日信号在下个交易日开盘成交 |
+| [5.1 净盈利标签](research/step51/README.md) | 同期重训与退出规则对照 | 组合 −0.78%，每百万元少亏约 962 元，其中约 950 元来自摩擦下降 |
+| [5.2 横截面排序](research/step52/README.md) | 116 股，2024 年起按季验证 | 日均 Rank IC 0.0376。预定起点的十股全换累计 51.76% |
+| [5.2.1 行业与换手](research/step521/README.md) | 固定原评分改变持股规则，另训行业模型 | 十股缓冲累计 94.62%，最大回撤 23.93%。行业新模型缓冲累计 24.95% |
+
+回测选择比亚迪可追踪买入、止损与观望。选股实验支持切换三份报告和导出净值。预定起点的历史模拟存在选样、复权和重复使用历史的限制。跨起点比较和匹配随机实验见各目录。所有展示都可直接读取冻结数据，重训不是启动服务的前提。
 
 **第四次作业**　[智能研判 · 校园网或 VPN](http://10.122.239.20:21773/?q=002594#fusion) · [一页论文](docs/StockInsight_Report_4.pdf) · [比亚迪综合分析](docs/Fusion_002594.md) · [训练与复现](research/fusion/README.md)
 
@@ -202,7 +213,7 @@ npm run build
 | backend | `STOCKINSIGHT_MARKET_DB` | backend/data/market.sqlite3 | 行情快照 |
 | backend | `ALLOWED_ORIGINS` | 本地 5173/4173 | 逗号分隔的 CORS 白名单 |
 | backend | `ALLOWED_ORIGIN_REGEX` | `https://.*\.vercel\.app` | 允许 Vercel 预览域名 |
-| frontend | `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | 后端 API 根地址 |
+| frontend | `VITE_API_BASE_URL` | 开发环境 `http://127.0.0.1:8000`，生产环境同源 | 后端 API 根地址 |
 
 复制 `backend/.env.example` 为 `backend/.env`、`frontend/.env.example` 为 `frontend/.env` 后修改；`.env` 不提交到 Git。
 

@@ -443,6 +443,7 @@ export default function Lab({ code }) {
           ))}
         </div>
         <div className="labLinks">
+          <a href="/research.html#521">5.1–5.2.1 实验 →</a>
           <a href={API_BASE_URL + '/StockInsight_Report_5.pdf'}>
             <FileText size={15} />
             论文
