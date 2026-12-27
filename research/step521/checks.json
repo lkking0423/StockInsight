@@ -1,0 +1,8 @@
+{
+  "predictions": 82999,
+  "evaluation_pairs": 82247,
+  "targets": 76896,
+  "transactions": 125546,
+  "nav_checks": 32085,
+  "same_sector_percentile": 0.73
+}
