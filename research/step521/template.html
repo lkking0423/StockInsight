@@ -80,5 +80,3 @@ $('chart').onpointerleave=()=>draw();window.onresize=()=>draw()
 $('download').onclick=()=>{let keys=Object.keys(c).filter(k=>k!=='phase'),s=keys.join(',')+'\n'+c.day.map((_,i)=>keys.map(k=>c[k][i]).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='stockinsight521-'+$('scope').value+'-'+$('phase').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 show()
 </script></body></html>
-
-
